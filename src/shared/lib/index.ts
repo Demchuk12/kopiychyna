@@ -2,6 +2,7 @@ export { daysBetween, localDate, monthOf, monthsBetween, shiftMonth } from './da
 export { clearFields } from './forms';
 export { InstallPrompt } from './install-prompt';
 export { readJson, removeKey, writeJson } from './local-storage';
+export { storedSetting, type StoredSetting } from './stored-setting';
 export {
   CURRENCIES,
   convert,

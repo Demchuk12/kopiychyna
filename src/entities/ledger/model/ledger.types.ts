@@ -25,6 +25,8 @@ export interface Income {
   currency: string;
   receivedOn: string;
   source: string;
+  /** The account the money landed on, if the household keeps accounts. */
+  accountId: string | null;
   note: string | null;
   createdBy: string | null;
   createdAt: string;
@@ -49,6 +51,8 @@ export interface Expense {
   envelopeId: string;
   amount: number;
   spentOn: string;
+  /** The account it was paid from, if the household keeps accounts. */
+  accountId: string | null;
   note: string | null;
   createdBy: string | null;
   createdAt: string;
@@ -75,6 +79,45 @@ export interface DistributionLine {
   /** In the envelope's currency; equals amountFrom when the currencies match. */
   amountTo: number;
 }
+
+export type AccountKind = 'cash' | 'debit' | 'credit' | 'deposit';
+
+/** Where money actually lies: cash, a card, a deposit. Envelopes say what it is for. */
+export interface Account {
+  id: string;
+  name: string;
+  kind: AccountKind;
+  currency: string;
+  /** The member it belongs to, or null when it is both partners'. */
+  ownerId: string | null;
+  last4: string | null;
+  /** Credit cards only, minor units. */
+  creditLimit: number | null;
+  /** The balance when the account was added, minor units; negative for a debt. */
+  openingBalance: number;
+  sort: number;
+  archived: boolean;
+}
+
+export interface AccountWithBalance extends Account {
+  balance: number;
+}
+
+/** Money moved between two accounts; across currencies it keeps both sides of the exchange. */
+export interface AccountTransfer {
+  id: string;
+  fromAccountId: string;
+  toAccountId: string;
+  amountFrom: number;
+  /** In the receiving account's currency; equals amountFrom when the currencies match. */
+  amountTo: number;
+  transferredOn: string;
+  note: string | null;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export type AccountDraft = Omit<Account, 'archived' | 'sort'> & { sort?: number };
 
 export type EnvelopeDraft = Omit<Envelope, 'archived' | 'sort'> & { sort?: number };
 

@@ -5,6 +5,9 @@ import { localDate, shiftMonth } from '@shared/lib';
 import { LedgerApi, type LedgerSnapshot } from '../api/ledger-api';
 import { HISTORY_MONTHS, RELOAD_DELAY_MS } from '../config/ledger.config';
 import type {
+  AccountDraft,
+  AccountTransfer,
+  AccountWithBalance,
   Allocation,
   DistributionLine,
   EnvelopeDraft,
@@ -23,6 +26,8 @@ const FOLLOWED = [
   'expenses',
   'distribution_templates',
   'template_items',
+  'accounts',
+  'account_transfers',
 ] as const;
 
 const EMPTY: LedgerSnapshot = {
@@ -33,6 +38,9 @@ const EMPTY: LedgerSnapshot = {
   allocations: [],
   expenses: [],
   templates: [],
+  accounts: [],
+  accountBalances: new Map(),
+  accountTransfers: [],
 };
 
 /**
@@ -64,6 +72,16 @@ export class Ledger {
   readonly expenses = computed(() => this.snapshot().expenses);
   readonly templates = computed(() => this.snapshot().templates);
 
+  readonly accounts = computed<AccountWithBalance[]>(() => {
+    const { accounts, accountBalances } = this.snapshot();
+    return accounts.map((account) => ({
+      ...account,
+      balance: accountBalances.get(account.id) ?? account.openingBalance,
+    }));
+  });
+  readonly activeAccounts = computed(() => this.accounts().filter((a) => !a.archived));
+  readonly accountTransfers = computed(() => this.snapshot().accountTransfers);
+
   /** What is left of each income still being distributed. */
   readonly remaining = computed(() => this.snapshot().remaining);
   readonly openIncomes = computed(() =>
@@ -85,6 +103,10 @@ export class Ledger {
 
   envelope(id: string): EnvelopeWithBalance | undefined {
     return this.envelopes().find((envelope) => envelope.id === id);
+  }
+
+  account(id: string): AccountWithBalance | undefined {
+    return this.accounts().find((account) => account.id === id);
   }
 
   income(id: string): Income | undefined {
@@ -223,5 +245,23 @@ export class Ledger {
 
   deleteTemplate(id: string): Promise<void> {
     return this.write(() => this.api.deleteTemplate(id));
+  }
+
+  saveAccount(draft: AccountDraft): Promise<void> {
+    return this.write(({ householdId }) => this.api.saveAccount(householdId, draft));
+  }
+
+  setAccountArchived(id: string, archived: boolean): Promise<void> {
+    return this.write(() => this.api.setAccountArchived(id, archived));
+  }
+
+  moveBetweenAccounts(transfer: Omit<AccountTransfer, 'createdBy' | 'createdAt'>): Promise<void> {
+    return this.write(({ householdId, userId }) =>
+      this.api.moveBetweenAccounts(householdId, transfer, userId),
+    );
+  }
+
+  deleteAccountTransfer(id: string): Promise<void> {
+    return this.write(() => this.api.deleteAccountTransfer(id));
   }
 }

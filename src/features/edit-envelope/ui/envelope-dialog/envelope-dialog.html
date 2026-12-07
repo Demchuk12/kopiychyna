@@ -69,7 +69,7 @@
           />
         </vd-field>
         <vd-field [label]="t().targetDate">
-          <input vdInput type="date" name="targetDate" [value]="existing?.targetDate ?? ''" />
+          <vd-date-picker [(value)]="targetDate" [locale]="localeTag()" [min]="today" />
         </vd-field>
       </div>
     }

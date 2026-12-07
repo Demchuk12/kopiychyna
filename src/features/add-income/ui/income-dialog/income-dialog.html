@@ -16,7 +16,7 @@
         />
       </vd-field>
       <vd-field [label]="t().currency">
-        <vd-select [(value)]="currency" required>
+        <vd-select [value]="currency()" (valueChange)="setCurrency($event)" required>
           @for (code of currencies; track code) {
             <vd-option [value]="code" [label]="code">{{ code }}</vd-option>
           }
@@ -38,9 +38,19 @@
         }
       </datalist>
     </vd-field>
+    @if (accounts().length > 0) {
+      <vd-field [label]="t().account">
+        <vd-select [value]="account()" (valueChange)="setAccount($event)" required>
+          <vd-option [value]="noAccount" [label]="t().noAccount">{{ t().noAccount }}</vd-option>
+          @for (a of accounts(); track a.id) {
+            <vd-option [value]="a.id" [label]="a.name">{{ a.name }} · {{ a.currency }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    }
     <div class="row">
       <vd-field [label]="t().date">
-        <input vdInput type="date" name="date" [value]="today()" required />
+        <vd-date-picker [(value)]="today" [locale]="localeTag()" required />
       </vd-field>
       <vd-field [label]="t().note">
         <input vdInput name="note" maxlength="200" />

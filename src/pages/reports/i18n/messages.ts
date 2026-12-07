@@ -11,11 +11,7 @@ export const MESSAGES = defineMessages({
     savingsCaption: 'орієнтир — від 20%',
     trend: 'Дохід і витрати',
     trendText: (base: string) => `Останні 6 місяців, ${base}`,
-    byEnvelope: 'Витрати за конвертами',
-    byEnvelopeText: (base: string) => `Обраний місяць, ${base}`,
     month: 'Місяць',
-    envelope: 'Конверт',
-    noSpending: 'Цього місяця витрат не було',
     rates: (date: string) => `Інші валюти перераховано за курсом НБУ на ${date}.`,
   },
   en: {
@@ -28,11 +24,7 @@ export const MESSAGES = defineMessages({
     savingsCaption: 'aim for 20% or more',
     trend: 'Income and spending',
     trendText: (base: string) => `Last 6 months, ${base}`,
-    byEnvelope: 'Spending by envelope',
-    byEnvelopeText: (base: string) => `Selected month, ${base}`,
     month: 'Month',
-    envelope: 'Envelope',
-    noSpending: 'No spending this month',
     rates: (date: string) => `Other currencies converted at the NBU rate of ${date}.`,
   },
 });

@@ -1,6 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { SUPABASE, check, unwrap } from '@shared/api';
 import type {
+  Account,
+  AccountDraft,
+  AccountTransfer,
   Allocation,
   DistributionLine,
   Envelope,
@@ -30,6 +33,7 @@ interface IncomeRow {
   currency: string;
   received_on: string;
   source: string;
+  account_id: string | null;
   note: string | null;
   created_by: string | null;
   created_at: string;
@@ -53,6 +57,32 @@ interface ExpenseRow {
   envelope_id: string;
   amount: number;
   spent_on: string;
+  account_id: string | null;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+interface AccountRow {
+  id: string;
+  name: string;
+  kind: Account['kind'];
+  currency: string;
+  owner_id: string | null;
+  last4: string | null;
+  credit_limit: number | null;
+  opening_balance: number;
+  sort: number;
+  archived_at: string | null;
+}
+
+interface AccountTransferRow {
+  id: string;
+  from_account_id: string;
+  to_account_id: string;
+  amount_from: number;
+  amount_to: number;
+  transferred_on: string;
   note: string | null;
   created_by: string | null;
   created_at: string;
@@ -88,6 +118,7 @@ const incomeOf = (row: IncomeRow): Income => ({
   currency: row.currency,
   receivedOn: row.received_on,
   source: row.source,
+  accountId: row.account_id,
   note: row.note,
   createdBy: row.created_by,
   createdAt: row.created_at,
@@ -111,6 +142,32 @@ const expenseOf = (row: ExpenseRow): Expense => ({
   envelopeId: row.envelope_id,
   amount: row.amount,
   spentOn: row.spent_on,
+  accountId: row.account_id,
+  note: row.note,
+  createdBy: row.created_by,
+  createdAt: row.created_at,
+});
+
+const accountOf = (row: AccountRow): Account => ({
+  id: row.id,
+  name: row.name,
+  kind: row.kind,
+  currency: row.currency,
+  ownerId: row.owner_id,
+  last4: row.last4,
+  creditLimit: row.credit_limit === null ? null : Number(row.credit_limit),
+  openingBalance: Number(row.opening_balance),
+  sort: row.sort,
+  archived: row.archived_at !== null,
+});
+
+const accountTransferOf = (row: AccountTransferRow): AccountTransfer => ({
+  id: row.id,
+  fromAccountId: row.from_account_id,
+  toAccountId: row.to_account_id,
+  amountFrom: Number(row.amount_from),
+  amountTo: Number(row.amount_to),
+  transferredOn: row.transferred_on,
   note: row.note,
   createdBy: row.created_by,
   createdAt: row.created_at,
@@ -136,6 +193,9 @@ export interface LedgerSnapshot {
   allocations: Allocation[];
   expenses: Expense[];
   templates: Template[];
+  accounts: Account[];
+  accountBalances: Map<string, number>;
+  accountTransfers: AccountTransfer[];
 }
 
 /** Reads and writes the household's books. RLS scopes every query to the caller's household. */
@@ -145,29 +205,47 @@ export class LedgerApi {
 
   async load(since: string): Promise<LedgerSnapshot> {
     const db = this.supabase;
-    const [envelopes, balances, incomes, open, allocations, expenses, templates] =
-      await Promise.all([
-        db.from('envelopes').select('*').order('sort').order('created_at'),
-        db.from('envelope_balances').select('envelope_id, balance'),
-        db
-          .from('incomes')
-          .select('*')
-          .gte('received_on', since)
-          .order('received_on', { ascending: false })
-          .order('created_at', { ascending: false }),
-        db.from('income_balances').select('income_id, remaining').gt('remaining', 0),
-        db.from('allocations').select('*').gte('created_at', since).order('created_at'),
-        db
-          .from('expenses')
-          .select('*')
-          .gte('spent_on', since)
-          .order('spent_on', { ascending: false })
-          .order('created_at', { ascending: false }),
-        db
-          .from('distribution_templates')
-          .select('id, name, template_items (envelope_id, percent, fixed_amount, sort)')
-          .order('created_at'),
-      ]);
+    const [
+      envelopes,
+      balances,
+      incomes,
+      open,
+      allocations,
+      expenses,
+      templates,
+      accounts,
+      accountBalances,
+      accountTransfers,
+    ] = await Promise.all([
+      db.from('envelopes').select('*').order('sort').order('created_at'),
+      db.from('envelope_balances').select('envelope_id, balance'),
+      db
+        .from('incomes')
+        .select('*')
+        .gte('received_on', since)
+        .order('received_on', { ascending: false })
+        .order('created_at', { ascending: false }),
+      db.from('income_balances').select('income_id, remaining').gt('remaining', 0),
+      db.from('allocations').select('*').gte('created_at', since).order('created_at'),
+      db
+        .from('expenses')
+        .select('*')
+        .gte('spent_on', since)
+        .order('spent_on', { ascending: false })
+        .order('created_at', { ascending: false }),
+      db
+        .from('distribution_templates')
+        .select('id, name, template_items (envelope_id, percent, fixed_amount, sort)')
+        .order('created_at'),
+      db.from('accounts').select('*').order('sort').order('created_at'),
+      db.from('account_balances').select('account_id, balance'),
+      db
+        .from('account_transfers')
+        .select('*')
+        .gte('transferred_on', since)
+        .order('transferred_on', { ascending: false })
+        .order('created_at', { ascending: false }),
+    ]);
 
     const incomeRows = unwrap<IncomeRow[]>(incomes);
     const openRows = unwrap<{ income_id: string; remaining: number }[]>(open);
@@ -194,6 +272,14 @@ export class LedgerApi {
       allocations: unwrap<AllocationRow[]>(allocations).map(allocationOf),
       expenses: unwrap<ExpenseRow[]>(expenses).map(expenseOf),
       templates: unwrap<TemplateRow[]>(templates).map(templateOf),
+      accounts: unwrap<AccountRow[]>(accounts).map(accountOf),
+      accountBalances: new Map(
+        unwrap<{ account_id: string; balance: number }[]>(accountBalances).map((row) => [
+          row.account_id,
+          Number(row.balance),
+        ]),
+      ),
+      accountTransfers: unwrap<AccountTransferRow[]>(accountTransfers).map(accountTransferOf),
     };
   }
 
@@ -263,6 +349,7 @@ export class LedgerApi {
         currency: income.currency,
         received_on: income.receivedOn,
         source: income.source,
+        account_id: income.accountId,
         note: income.note,
         created_by: userId,
       }),
@@ -335,6 +422,7 @@ export class LedgerApi {
         envelope_id: expense.envelopeId,
         amount: expense.amount,
         spent_on: expense.spentOn,
+        account_id: expense.accountId,
         note: expense.note,
         created_by: userId,
       }),
@@ -370,5 +458,55 @@ export class LedgerApi {
 
   async deleteTemplate(id: string): Promise<void> {
     check(await this.supabase.from('distribution_templates').delete().eq('id', id));
+  }
+
+  async saveAccount(householdId: string, draft: AccountDraft): Promise<void> {
+    check(
+      await this.supabase.from('accounts').upsert({
+        id: draft.id,
+        household_id: householdId,
+        name: draft.name,
+        kind: draft.kind,
+        currency: draft.currency,
+        owner_id: draft.ownerId,
+        last4: draft.last4,
+        credit_limit: draft.kind === 'credit' ? draft.creditLimit : null,
+        opening_balance: draft.openingBalance,
+        ...(draft.sort === undefined ? {} : { sort: draft.sort }),
+      }),
+    );
+  }
+
+  async setAccountArchived(id: string, archived: boolean): Promise<void> {
+    check(
+      await this.supabase
+        .from('accounts')
+        .update({ archived_at: archived ? new Date().toISOString() : null })
+        .eq('id', id),
+    );
+  }
+
+  async moveBetweenAccounts(
+    householdId: string,
+    transfer: Omit<AccountTransfer, 'createdBy' | 'createdAt'>,
+    userId: string,
+  ): Promise<void> {
+    check(
+      await this.supabase.from('account_transfers').insert({
+        id: transfer.id,
+        household_id: householdId,
+        from_account_id: transfer.fromAccountId,
+        to_account_id: transfer.toAccountId,
+        amount_from: transfer.amountFrom,
+        amount_to: transfer.amountTo,
+        transferred_on: transfer.transferredOn,
+        note: transfer.note,
+        created_by: userId,
+      }),
+    );
+  }
+
+  async deleteAccountTransfer(id: string): Promise<void> {
+    check(await this.supabase.from('account_transfers').delete().eq('id', id));
   }
 }

@@ -31,6 +31,77 @@ body {
   white-space: nowrap;
 }
 
+/* ---------------------------------------------------------------- motion
+   Moving between pages, only the page area changes (sidebar and tab bar stay put): the old page
+   fades out quickly, the new one rises in. Inside a page its blocks and list rows follow one
+   another in a short cascade. All of it is off under reduced motion. */
+
+.kp-page-area {
+  view-transition-name: kp-page;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The rest of the screen does not cross-fade: it is the same. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  /* Pages differ in height: no size morph, both snapshots stay pinned to the top. */
+  ::view-transition-group(kp-page) {
+    animation: none;
+  }
+  ::view-transition-old(kp-page),
+  ::view-transition-new(kp-page) {
+    block-size: 100%;
+    object-fit: none;
+    object-position: top;
+  }
+  ::view-transition-old(kp-page) {
+    animation: kp-fade-out var(--vd-duration-base) var(--vd-ease-in) both;
+  }
+  ::view-transition-new(kp-page) {
+    animation: kp-rise-in var(--vd-duration-slow) var(--vd-ease-out) both;
+  }
+
+  .kp-page-area > router-outlet + * > *,
+  .kp-page-area ul[role='list'] > li {
+    animation: kp-rise-in 420ms var(--vd-ease-out) both;
+  }
+  .kp-page-area ul[role='list'] > li {
+    animation-duration: 360ms;
+  }
+  @for $i from 2 through 8 {
+    .kp-page-area > router-outlet + * > *:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 60}ms;
+    }
+    .kp-page-area ul[role='list'] > li:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 35 + 80}ms;
+    }
+  }
+  .kp-page-area > router-outlet + * > *:nth-child(n + 9) {
+    animation-delay: 480ms;
+  }
+  .kp-page-area ul[role='list'] > li:nth-child(n + 9) {
+    animation-delay: 360ms;
+  }
+  .kp-page-area ul[role='list'] > li:first-child {
+    animation-delay: 80ms;
+  }
+}
+
+@keyframes kp-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes kp-fade-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

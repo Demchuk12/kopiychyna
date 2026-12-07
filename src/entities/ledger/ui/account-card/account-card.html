@@ -1,0 +1,27 @@
+@let a = account();
+<article vdCard class="card" [attr.data-kind]="a.kind" [attr.data-negative]="a.balance < 0 || null">
+  <div class="head">
+    <span class="icon" aria-hidden="true"><vd-icon [name]="icon()" /></span>
+    <div class="title">
+      <p class="name">{{ a.name }}</p>
+      <p class="details">{{ details() }}</p>
+    </div>
+    <ng-content />
+  </div>
+  <p class="balance kp-money">
+    @if (a.balance < 0) {
+      <span class="kp-visually-hidden">{{ t().debt }}: </span>
+    }
+    {{ money(a.balance, a.currency) }}
+  </p>
+  @if (a.creditLimit) {
+    <p class="note">
+      {{
+        t().available(
+          money(a.creditLimit + a.balance, a.currency),
+          money(a.creditLimit, a.currency)
+        )
+      }}
+    </p>
+  }
+</article>

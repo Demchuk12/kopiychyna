@@ -52,25 +52,7 @@
   />
 </section>
 
-<section vdCard>
-  @if (byEnvelope().categories.length > 0) {
-    <vd-bar-chart
-      orientation="horizontal"
-      highlight="max"
-      [title]="t().byEnvelope"
-      [description]="t().byEnvelopeText(base())"
-      [categories]="byEnvelope().categories"
-      [series]="byEnvelope().series"
-      [format]="format"
-      [categoryLabel]="t().envelope"
-      [height]="byEnvelope().height"
-    />
-  } @else {
-    <div vdEmptyState icon="bar-chart" size="sm">
-      <p vdEmptyStateTitle>{{ t().noSpending }}</p>
-    </div>
-  }
-</section>
+<kp-month-breakdown [month]="month()" />
 
 @if (ratesNote()) {
   <p class="note">{{ ratesNote() }}</p>

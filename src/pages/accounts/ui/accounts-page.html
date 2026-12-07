@@ -1,0 +1,130 @@
+<header class="head">
+  <h1>{{ t().title }}</h1>
+  <div class="actions">
+    @if (active().length > 1) {
+      <button vdButton (click)="transferring.set(true)">
+        <vd-icon slot="start" name="arrow-up-down" />
+        {{ t().transfer }}
+      </button>
+    }
+    <button vdButton variant="primary" (click)="add()">
+      <vd-icon slot="start" name="plus" />
+      {{ t().add }}
+    </button>
+  </div>
+</header>
+
+@if (active().length === 0 && archived().length === 0) {
+  <div vdEmptyState icon="credit-card">
+    <p vdEmptyStateTitle>{{ t().empty }}</p>
+    <p vdEmptyStateDescription>{{ t().emptyText }}</p>
+  </div>
+} @else {
+  @let s = summary();
+  <div class="stats">
+    <div vdCard class="stat">
+      <vd-stat [label]="t().total" [value]="s.onAccounts" [caption]="s.caption" />
+    </div>
+    <div vdCard class="stat">
+      <vd-stat [label]="t().inEnvelopes" [value]="s.inEnvelopes" [caption]="s.caption" size="sm" />
+    </div>
+  </div>
+  @if (s.gap) {
+    <p class="note">{{ t().gap(s.gap) }}</p>
+  }
+
+  <ul class="grid" role="list">
+    @for (a of active(); track a.id) {
+      <li>
+        <kp-account-card [account]="a" [owner]="owner(a)">
+          <button
+            vdButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            [attr.aria-label]="t().edit(a.name)"
+            (click)="edit(a)"
+          >
+            <vd-icon name="pencil" />
+          </button>
+        </kp-account-card>
+      </li>
+    }
+  </ul>
+
+  <section class="section" aria-labelledby="kp-transfers-title">
+    <h2 id="kp-transfers-title">{{ t().transfers }}</h2>
+    @if (transfers().length === 0) {
+      <p class="muted">{{ t().transfersEmpty }}</p>
+    } @else {
+      <ul class="list" role="list">
+        @for (x of transfers(); track x.id) {
+          <li vdCard class="transfer">
+            <span class="route">{{ name(x.fromAccountId) }} → {{ name(x.toAccountId) }}</span>
+            <span class="when"
+              >{{ day(x.transferredOn) }}
+              @if (x.note) {
+                · {{ x.note }}
+              }
+            </span>
+            <span class="amount kp-money">
+              {{ money(x.amountFrom, currency(x.fromAccountId)) }}
+              @if (currency(x.fromAccountId) !== currency(x.toAccountId)) {
+                → {{ money(x.amountTo, currency(x.toAccountId)) }}
+              }
+            </span>
+            <button
+              vdButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              class="delete"
+              [attr.aria-label]="t().deleteTransfer"
+              (click)="deleting.set(x)"
+            >
+              <vd-icon name="trash" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (archived().length > 0) {
+    <section class="section" aria-labelledby="kp-archived-title">
+      <h2 id="kp-archived-title">{{ t().archived }}</h2>
+      <ul class="grid" role="list">
+        @for (a of archived(); track a.id) {
+          <li>
+            <kp-account-card [account]="a" [owner]="owner(a)">
+              <button
+                vdButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                [attr.aria-label]="t().edit(a.name)"
+                (click)="edit(a)"
+              >
+                <vd-icon name="pencil" />
+              </button>
+            </kp-account-card>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}
+
+<kp-account-dialog [account]="chosen()" [(open)]="editing" />
+<kp-account-transfer-dialog [(open)]="transferring" />
+<vd-alert-dialog
+  [title]="t().deleteTitle"
+  [description]="t().deleteText"
+  [confirmLabel]="t().delete"
+  [cancelLabel]="t().cancel"
+  [errorText]="t().deleteFailed"
+  variant="danger"
+  [action]="remove"
+  [open]="deleting() !== null"
+  (openChange)="setDeleting($event)"
+/>

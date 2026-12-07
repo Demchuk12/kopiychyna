@@ -1,0 +1,117 @@
+@let existing = account();
+<dialog vdDialog size="md" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ existing ? t().edit : t().create }}</h2>
+  </header>
+  <form vdDialogBody class="form" (submit)="save($event)">
+    <vd-field [label]="t().name">
+      <input
+        vdInput
+        name="name"
+        maxlength="40"
+        required
+        [placeholder]="t().namePlaceholder"
+        [value]="existing?.name ?? ''"
+      />
+    </vd-field>
+
+    <div class="row">
+      <vd-field [label]="t().kind">
+        <vd-select [value]="kind()" (valueChange)="setKind($event)" required>
+          @for (k of kinds; track k) {
+            <vd-option [value]="k" [label]="t().kinds[k]">{{ t().kinds[k] }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+      <vd-field [label]="t().currency" [hint]="existing ? t().currencyHint : ''">
+        <vd-select [(value)]="currency" required>
+          @for (code of currencies; track code) {
+            <vd-option [value]="code" [label]="code">{{ code }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    </div>
+
+    <div class="row">
+      <vd-field [label]="t().owner">
+        <vd-select [(value)]="owner" required>
+          <vd-option [value]="shared" [label]="t().shared">{{ t().shared }}</vd-option>
+          @for (m of members(); track m.userId) {
+            <vd-option [value]="m.userId" [label]="m.displayName">{{ m.displayName }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+      @if (card()) {
+        <vd-field
+          [label]="t().last4"
+          [hint]="t().last4Hint"
+          [error]="last4Error() ? t().last4Invalid : ''"
+        >
+          <input
+            vdInput
+            name="last4"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="4"
+            [value]="existing?.last4 ?? ''"
+          />
+        </vd-field>
+      }
+    </div>
+
+    <div class="row">
+      @if (kind() === 'credit') {
+        <vd-field
+          [label]="t().creditLimit + ', ' + symbol()"
+          [error]="limitError() ? t().amountInvalid : ''"
+        >
+          <input
+            vdInput
+            name="limit"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="limitText()"
+          />
+        </vd-field>
+      }
+      <vd-field
+        [label]="(kind() === 'credit' ? t().openingDebt : t().opening) + ', ' + symbol()"
+        [hint]="t().openingHint"
+        [error]="openingError() ? t().amountInvalid : ''"
+      >
+        <input
+          vdInput
+          name="opening"
+          inputmode="decimal"
+          autocomplete="off"
+          [value]="openingText()"
+        />
+      </vd-field>
+    </div>
+
+    <div class="actions">
+      <button vdButton type="submit" variant="primary" [loading]="busy()">{{ t().save }}</button>
+      @if (existing) {
+        @if (existing.archived) {
+          <button vdButton type="button" variant="ghost" (click)="restore()">
+            {{ t().restore }}
+          </button>
+        } @else {
+          <button vdButton type="button" variant="ghost" (click)="confirmingArchive.set(true)">
+            {{ t().archive }}
+          </button>
+        }
+      }
+    </div>
+  </form>
+</dialog>
+
+<vd-alert-dialog
+  [title]="t().archiveTitle(existing?.name ?? '')"
+  [description]="t().archiveText"
+  [confirmLabel]="t().archive"
+  [cancelLabel]="t().cancel"
+  variant="danger"
+  [action]="archive"
+  [(open)]="confirmingArchive"
+/>

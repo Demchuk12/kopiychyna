@@ -1,0 +1,48 @@
+@if (mode(); as mode) {
+  <section class="card" aria-labelledby="kp-install-title">
+    <img class="logo" src="icons/icon-192.png" alt="" width="48" height="48" />
+    <div class="body">
+      <p class="title" id="kp-install-title">{{ t().title }}</p>
+      @switch (mode) {
+        @case ('prompt') {
+          <p class="text">{{ t().text }}</p>
+        }
+        @case ('ios') {
+          <ol class="steps">
+            <li>
+              {{ t().ios.step1 }}
+              <vd-icon name="upload" class="step-icon" />
+            </li>
+            <li>{{ t().ios.step2 }}</li>
+            <li>{{ t().ios.step3 }}</li>
+          </ol>
+        }
+        @case ('menu') {
+          <ol class="steps">
+            <li>
+              {{ t().menu.step1 }}
+              <vd-icon name="more-horizontal" class="step-icon" />
+            </li>
+            <li>{{ t().menu.step2 }}</li>
+          </ol>
+        }
+        @case ('in-app') {
+          <p class="text">{{ t().inApp }}</p>
+        }
+      }
+    </div>
+    @if (mode === 'prompt' || dismissible()) {
+      <div class="actions">
+        @if (mode === 'prompt') {
+          <button vdButton variant="primary" (click)="install.install()">
+            <vd-icon slot="start" name="download" />
+            {{ t().install }}
+          </button>
+        }
+        @if (dismissible()) {
+          <button vdButton variant="ghost" (click)="dismiss()">{{ t().dismiss }}</button>
+        }
+      </div>
+    }
+  </section>
+}

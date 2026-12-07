@@ -1,0 +1,38 @@
+import { defineMessages } from '@shared/i18n';
+
+export const MESSAGES = defineMessages({
+  uk: {
+    title: 'Переказ між рахунками',
+    description: 'Зняли готівку, поповнили депозит, погасили кредитку.',
+    from: 'Звідки',
+    to: 'Куди',
+    choose: 'Оберіть рахунок',
+    amount: (symbol: string) => `Сума, ${symbol}`,
+    received: (symbol: string) => `Надійде, ${symbol}`,
+    receivedHint: 'За курсом НБУ; змініть, якщо обмін був за іншим курсом.',
+    invalid: 'Введіть суму більшу за нуль.',
+    date: 'Дата',
+    note: 'Нотатка',
+    save: 'Перекласти',
+    saved: 'Гроші перекладено',
+    failed: 'Переказ не збережено',
+    tooFew: 'Для переказу потрібні хоча б два рахунки.',
+  },
+  en: {
+    title: 'Move between accounts',
+    description: 'Cash withdrawn, a deposit topped up, a credit card paid off.',
+    from: 'From',
+    to: 'To',
+    choose: 'Choose an account',
+    amount: (symbol: string) => `Amount, ${symbol}`,
+    received: (symbol: string) => `Arrives as, ${symbol}`,
+    receivedHint: 'At the NBU rate; change it if the exchange used another rate.',
+    invalid: 'Enter an amount above zero.',
+    date: 'Date',
+    note: 'Note',
+    save: 'Move',
+    saved: 'Money moved',
+    failed: 'The transfer was not saved',
+    tooFew: 'A transfer needs at least two accounts.',
+  },
+});

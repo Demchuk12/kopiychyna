@@ -72,6 +72,35 @@ export function spendingByEnvelope(
     .sort((a, b) => b.amount - a.amount);
 }
 
+export interface SourceIncome {
+  /** The source as first written, e.g. "Зарплата". */
+  source: string;
+  /** Base-currency minor units. */
+  amount: number;
+}
+
+/**
+ * What each source brought in a month, largest first. Sources are matched without regard to case
+ * or surrounding spaces, so "Зарплата" and "зарплата " are one.
+ */
+export function incomeBySource(
+  month: string,
+  incomes: readonly Income[],
+  base: string,
+  rates: RateTable,
+): SourceIncome[] {
+  const sums = new Map<string, SourceIncome>();
+  for (const item of incomes) {
+    if (monthOf(item.receivedOn) !== month) continue;
+    const label = item.source.trim();
+    const key = label.toLocaleLowerCase();
+    const entry = sums.get(key) ?? { source: label, amount: 0 };
+    entry.amount += convert(item.amount, item.currency, base, rates) ?? 0;
+    sums.set(key, entry);
+  }
+  return [...sums.values()].sort((a, b) => b.amount - a.amount);
+}
+
 /** Share of a month's income that was not spent, or null without income. */
 export function savingsRate(totals: { income: number; spending: number }): number | null {
   return totals.income > 0 ? (totals.income - totals.spending) / totals.income : null;

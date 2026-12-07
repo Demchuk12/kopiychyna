@@ -3,10 +3,7 @@
 <section vdCard class="section" aria-labelledby="kp-household">
   <h2 id="kp-household">{{ t().household }}</h2>
   <form class="profile" (submit)="saveProfile($event)">
-    <vd-field
-      [label]="t().householdName"
-      [hint]="t().baseCurrency(membership.household()?.baseCurrency ?? '')"
-    >
+    <vd-field [label]="t().householdName">
       <input
         vdInput
         name="householdName"
@@ -26,6 +23,7 @@
     </vd-field>
     <button vdButton type="submit" [loading]="busy()">{{ t().save }}</button>
   </form>
+  <p class="note">{{ t().baseCurrency(membership.household()?.baseCurrency ?? '') }}</p>
 
   <h3>{{ t().members }}</h3>
   <ul class="members" role="list">
@@ -146,6 +144,7 @@
 <section vdCard class="section" aria-labelledby="kp-device">
   <h2 id="kp-device">{{ t().device }}</h2>
   <kp-app-settings />
+  <kp-install-card />
   <button vdButton variant="danger" class="sign-out" (click)="signOut()">
     <vd-icon slot="start" name="log-out" />
     {{ t().signOut }}

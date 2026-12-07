@@ -1,4 +1,4 @@
-import { monthlyTotals, spendingByEnvelope } from './reports';
+import { incomeBySource, monthlyTotals, spendingByEnvelope } from './reports';
 import { RATES, envelope, expense, income } from './fixtures.spec-helpers';
 
 describe('reports', () => {
@@ -40,6 +40,19 @@ describe('reports', () => {
       ['cushion', 5000],
       ['trip', 4000],
       ['food', 1000],
+    ]);
+  });
+
+  it('sums a month of income by source in the base currency, largest first', () => {
+    const items = [
+      { ...income('a', 3000000, '2026-11-05'), source: 'Зарплата' },
+      { ...income('b', 1500000, '2026-11-20'), source: ' зарплата ' },
+      { ...income('c', 50000, '2026-11-10', 'USD'), source: 'Фриланс' },
+      { ...income('d', 900000, '2026-10-30'), source: 'Зарплата' },
+    ];
+    expect(incomeBySource('2026-11', items, 'UAH', RATES)).toEqual([
+      { source: 'Зарплата', amount: 4500000 },
+      { source: 'Фриланс', amount: 2000000 },
     ]);
   });
 });

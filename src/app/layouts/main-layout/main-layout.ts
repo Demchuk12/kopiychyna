@@ -14,14 +14,17 @@ import { MESSAGES } from '../../i18n/messages';
 interface NavItem {
   path: string;
   icon: VdIconName;
-  key: 'home' | 'incomes' | 'reports' | 'settings';
+  key: 'home' | 'incomes' | 'accounts' | 'reports' | 'settings';
+  /** Whether the phone's tab bar shows it too; there it is reached from the overview. */
+  tab: boolean;
 }
 
 const NAV: readonly NavItem[] = [
-  { path: '/', icon: 'layout-dashboard', key: 'home' },
-  { path: '/incomes', icon: 'trending-up', key: 'incomes' },
-  { path: '/reports', icon: 'bar-chart', key: 'reports' },
-  { path: '/settings', icon: 'settings', key: 'settings' },
+  { path: '/', icon: 'layout-dashboard', key: 'home', tab: true },
+  { path: '/incomes', icon: 'trending-up', key: 'incomes', tab: true },
+  { path: '/accounts', icon: 'credit-card', key: 'accounts', tab: false },
+  { path: '/reports', icon: 'bar-chart', key: 'reports', tab: true },
+  { path: '/settings', icon: 'settings', key: 'settings', tab: true },
 ];
 
 /**
@@ -50,6 +53,7 @@ export class MainLayout {
   protected readonly ledger = inject(Ledger);
   protected readonly membership = inject(Membership);
   protected readonly nav = NAV;
+  protected readonly tabs = NAV.filter((item) => item.tab);
   protected readonly adding = signal(false);
 
   constructor() {

@@ -1,8 +1,9 @@
 # Kopiychyna
 
 A family budget for two in envelopes: income is distributed into spending and savings envelopes,
-expenses come out of them, rule-based tips point at problems. Angular 22 + `@vadem/ui`, Supabase
-(Postgres + RLS, Auth with Google, Realtime), Vercel, installable PWA. No own server.
+expenses come out of them, accounts (cash, cards, deposits) show where the money lies, rule-based
+tips point at problems. Angular 22 + `@vadem/ui`, Supabase (Postgres + RLS, Auth with Google,
+Realtime), Vercel, installable PWA. No own server.
 Original plan: `docs/PLAN.md`. Reasons for choices: `DECISIONS.md`.
 
 ## Working agreement
@@ -24,13 +25,15 @@ from layers below it, and from a slice only through its `index.ts`.
 ```
 src/app/        bootstrap, routes, guards, main layout (sidebar / phone tab bar + "+" button)
 src/pages/      login, welcome (create or join, also /join/:code), home, envelope, incomes,
-                distribute, reports, settings
-src/widgets/    overview-summary, envelope-grid, tips-panel, activity-list
+                distribute, accounts, reports, settings
+src/widgets/    overview-summary, envelope-grid, tips-panel, activity-list, month-breakdown,
+                accounts-overview
 src/features/   sign-in, set-up-household, add-expense, add-income, distribute-income,
                 transfer-money, edit-envelope, edit-template, invite-partner, delete-entry,
-                app-settings
+                app-settings, install-app, edit-account, transfer-between-accounts
 src/entities/   session (auth + household membership), ledger (envelopes, incomes, allocations,
-                expenses, templates; live store; pure libs: distribution, tips, reports, activity)
+                expenses, templates, accounts, account transfers; live store; pure libs:
+                distribution, tips, reports, activity)
 src/shared/     api (Supabase client, errors, NBU rates), i18n (texts, numbers, money), lib
 supabase/       migrations, pgTAP tests
 e2e/            Playwright: two people in one budget, money flows, axe

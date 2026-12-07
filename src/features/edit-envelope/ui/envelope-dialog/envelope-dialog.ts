@@ -19,9 +19,10 @@ import {
 import { Membership } from '@entities/session';
 import { apiAction } from '@shared/api';
 import { I18n, injectMessages, moneyInputValue, parseMoney } from '@shared/i18n';
-import { CURRENCIES, clearFields } from '@shared/lib';
+import { CURRENCIES, clearFields, localDate } from '@shared/lib';
 import { VdAlertDialog } from '@vadem/ui/alert-dialog';
 import { VdButton } from '@vadem/ui/button';
+import { VdDatePicker } from '@vadem/ui/calendar';
 import { VD_DIALOG } from '@vadem/ui/dialog';
 import { VdField } from '@vadem/ui/field';
 import { VdInput } from '@vadem/ui/input';
@@ -37,6 +38,7 @@ import { MESSAGES } from '../../i18n/messages';
     EnvelopeIcon,
     VdAlertDialog,
     VdButton,
+    VdDatePicker,
     VD_DIALOG,
     VdField,
     VdInput,
@@ -71,6 +73,9 @@ export class EnvelopeDialog {
   protected readonly icon = signal<string>('tag');
   protected readonly hue = signal<number | null>(null);
   protected readonly targetError = signal(false);
+  protected readonly targetDate = signal<string | null>(null);
+  protected readonly today = localDate();
+  protected readonly localeTag = this.i18n.tag;
   protected readonly confirmingArchive = signal(false);
   protected readonly targetText = computed(() => {
     const target = this.envelope()?.targetAmount;
@@ -86,6 +91,7 @@ export class EnvelopeDialog {
         this.currency.set(envelope?.currency ?? this.membership.household()?.baseCurrency ?? 'UAH');
         this.icon.set(envelope?.icon ?? 'tag');
         this.hue.set(envelope?.color ?? null);
+        this.targetDate.set(envelope?.targetDate ?? null);
         this.targetError.set(false);
       });
     });
@@ -116,13 +122,13 @@ export class EnvelopeDialog {
           icon: this.icon(),
           color: this.hue(),
           targetAmount: target,
-          targetDate: saving ? String(data.get('targetDate') || '') || null : null,
+          targetDate: saving ? this.targetDate() : null,
           sort: existing ? undefined : this.ledger.envelopes().length,
         }),
       { errorTitle: this.t().failed },
     );
     if (ok) {
-      if (!existing) clearFields(form, ['name', 'target', 'targetDate']);
+      if (!existing) clearFields(form, ['name', 'target']);
       this.open.set(false);
     }
   }

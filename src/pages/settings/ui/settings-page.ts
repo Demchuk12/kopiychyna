@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { EnvelopeIcon, Ledger, type EnvelopeWithBalance, type Template } from '@entities/ledger';
 import { Membership, Session } from '@entities/session';
 import { AppSettings } from '@features/app-settings';
+import { InstallCard } from '@features/install-app';
 import { EnvelopeDialog } from '@features/edit-envelope';
 import { TemplateDialog } from '@features/edit-template';
 import { InvitePanel } from '@features/invite-partner';
@@ -22,6 +23,7 @@ import { MESSAGES } from '../i18n/messages';
   imports: [
     EnvelopeIcon,
     AppSettings,
+    InstallCard,
     EnvelopeDialog,
     TemplateDialog,
     InvitePanel,

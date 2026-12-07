@@ -48,6 +48,11 @@ export const routes: Routes = [
         loadComponent: () => import('@pages/distribute').then((m) => m.DistributePage),
       },
       {
+        path: 'accounts',
+        title: 'accounts',
+        loadComponent: () => import('@pages/accounts').then((m) => m.AccountsPage),
+      },
+      {
         path: 'reports',
         title: 'reports',
         loadComponent: () => import('@pages/reports').then((m) => m.ReportsPage),

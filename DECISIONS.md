@@ -67,3 +67,31 @@ the first route) and Vadem's full stylesheet. Acceptable for an installed PWA; p
 
 `--vd-hue-accent: 55` — a coin's warm copper, matching the name. The favicon and PWA icons are a
 copper coin with the hryvnia sign.
+
+## D11 — Accounts beside envelopes, not instead of them
+
+Envelopes say what money is for; accounts (cash, debit card, credit card, deposit) say where it
+lies. An income may name the account it landed on, an expense the account it was paid from, and
+`account_transfers` move money between accounts (keeping both sides across currencies, like
+envelope transfers). `account_id` is optional everywhere: a household that does not keep accounts
+loses nothing, and older entries stay valid. A balance is `opening_balance` + incomes − expenses ±
+transfers (`account_balances` view); a credit card goes below zero and shows what is left of its
+limit. Every account is shared; `owner_id` only labels whose it is. Accounts are archived, never
+deleted, because entries point at them. The accounts page compares the total on accounts with the
+total in envelopes plus undistributed money and names the gap instead of forcing the two to agree.
+The phone tab bar keeps four sections and the "+"; accounts are reached from the overview's
+accounts card.
+
+## D12 — Smooth pages within reduced motion
+
+Pages change through a named view transition on the content area (the sidebar and tab bar stay
+put); page blocks and list items rise in with a short stagger. Everything sits inside
+`prefers-reduced-motion: no-preference`. Date fields use Vadem's date picker for one look on every
+platform.
+
+## D13 — The install card knows the platform
+
+`installMode()` picks the way to install: the browser's prompt where it exists (Chromium), the
+Share → "Add to Home Screen" steps on iPhone and iPad, the browser menu on other phones, and "open
+in the browser" inside in-app browsers (Telegram, Instagram…), which cannot install at all. The
+overview shows it until dismissed; Settings always shows it while the app is not installed.

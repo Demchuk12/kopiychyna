@@ -9,11 +9,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Ledger } from '@entities/ledger';
+import { Ledger, readLastAccount, writeLastAccount } from '@entities/ledger';
 import { apiAction } from '@shared/api';
 import { I18n, currencySymbol, injectMessages, injectMoneyFormat, parseMoney } from '@shared/i18n';
 import { clearFields, localDate } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
+import { VdDatePicker } from '@vadem/ui/calendar';
 import { VD_DIALOG } from '@vadem/ui/dialog';
 import { VdField } from '@vadem/ui/field';
 import { VdInput } from '@vadem/ui/input';
@@ -22,10 +23,13 @@ import { VdToaster } from '@vadem/ui/toast';
 import { MESSAGES } from '../../i18n/messages';
 import { readLastEnvelope, writeLastEnvelope } from '../../lib/last-envelope';
 
+/** The account select's value when the expense names no account. */
+const NO_ACCOUNT = 'none';
+
 /** A sum, an envelope, done: the one form that must be quick on a phone in a shop queue. */
 @Component({
   selector: 'kp-expense-dialog',
-  imports: [VdButton, VD_DIALOG, VdField, VdInput, VdSelect, VdOption],
+  imports: [VdButton, VdDatePicker, VD_DIALOG, VdField, VdInput, VdSelect, VdOption],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './expense-dialog.scss',
   templateUrl: './expense-dialog.html',
@@ -44,9 +48,19 @@ export class ExpenseDialog {
 
   protected readonly envelopes = this.ledger.activeEnvelopes;
   protected readonly envelope = signal('');
+  protected readonly account = signal(NO_ACCOUNT);
+  protected readonly noAccount = NO_ACCOUNT;
   protected readonly amountError = signal(false);
-  protected readonly today = signal(localDate());
+  protected readonly today = signal<string | null>(localDate());
+  protected readonly localeTag = this.i18n.tag;
   protected readonly busy = this.action.busy;
+
+  /** Accounts that can pay this envelope: the same currency. */
+  protected readonly accounts = computed(() => {
+    const currency = this.envelopes().find((e) => e.id === this.envelope())?.currency;
+    return this.ledger.activeAccounts().filter((a) => a.currency === currency);
+  });
+  protected readonly keepsAccounts = computed(() => this.ledger.activeAccounts().length > 0);
 
   protected readonly symbol = computed(() => {
     const chosen = this.envelopes().find((e) => e.id === this.envelope());
@@ -63,7 +77,17 @@ export class ExpenseDialog {
         const wanted = this.envelopeId() ?? readLastEnvelope();
         this.envelope.set(wanted && ids.includes(wanted) ? wanted : spending);
         this.today.set(localDate());
+        this.account.set(readLastAccount() ?? NO_ACCOUNT);
         this.amountError.set(false);
+      });
+    });
+    // Another envelope may need another currency: keep the account only if it still fits.
+    effect(() => {
+      const ids = this.accounts().map((a) => a.id);
+      untracked(() => {
+        if (this.account() === NO_ACCOUNT || ids.includes(this.account())) return;
+        const last = readLastAccount();
+        this.account.set(last && ids.includes(last) ? last : NO_ACCOUNT);
       });
     });
   }
@@ -78,19 +102,22 @@ export class ExpenseDialog {
     if (amount === null || !envelope) return;
 
     const note = String(data.get('note') ?? '').trim();
+    const accountId = this.account() === NO_ACCOUNT ? null : this.account();
     const saved = await this.action.run(
       () =>
         this.ledger.addExpense({
           id: crypto.randomUUID(),
           envelopeId: envelope.id,
           amount,
-          spentOn: String(data.get('date') || localDate()),
+          spentOn: this.today() ?? localDate(),
+          accountId,
           note: note || null,
         }),
       { errorTitle: this.t().failed },
     );
     if (!saved) return;
     writeLastEnvelope(envelope.id);
+    if (this.keepsAccounts()) writeLastAccount(accountId);
     this.toaster.success(this.t().saved(this.money(amount, envelope.currency), envelope.name));
     clearFields(form, ['amount', 'note']);
     this.open.set(false);

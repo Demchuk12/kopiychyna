@@ -29,7 +29,7 @@
     </nav>
   </aside>
 
-  <main class="content">
+  <main class="content kp-page-area">
     @switch (ledger.status()) {
       @case ('ready') {
         <router-outlet />
@@ -54,7 +54,7 @@
   </main>
 
   <nav class="tabbar" [attr.aria-label]="t().nav.label">
-    @for (item of nav; track item.path; let i = $index) {
+    @for (item of tabs; track item.path; let i = $index) {
       @if (i === 2) {
         <button
           vdButton

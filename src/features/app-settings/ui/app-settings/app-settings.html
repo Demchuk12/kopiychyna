@@ -27,14 +27,3 @@
     }
   </vd-segmented>
 </div>
-@if (install.canPrompt()) {
-  <div class="setting">
-    <p class="text">{{ t().installText }}</p>
-    <button vdButton (click)="install.install()">
-      <vd-icon slot="start" name="download" />
-      {{ t().install }}
-    </button>
-  </div>
-} @else if (install.needsManualSteps()) {
-  <p class="text">{{ t().iosSteps }}</p>
-}

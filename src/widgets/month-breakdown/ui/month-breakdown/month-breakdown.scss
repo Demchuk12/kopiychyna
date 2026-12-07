@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.breakdown {
+  display: grid;
+  gap: var(--vd-space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-2);
+  align-items: center;
+  justify-content: space-between;
+}

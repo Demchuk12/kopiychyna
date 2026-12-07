@@ -121,3 +121,9 @@
 .sign-out {
   justify-self: start;
 }
+
+.note {
+  margin: calc(-1 * var(--vd-space-1)) 0 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}

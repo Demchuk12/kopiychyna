@@ -1,0 +1,33 @@
+<section vdCard class="overview" aria-labelledby="kp-accounts-title">
+  <div class="head">
+    <h2 id="kp-accounts-title" class="title">{{ t().title }}</h2>
+    <a vdButton variant="ghost" size="sm" routerLink="/accounts">
+      {{ accounts().length > 0 ? t().all : t().add }}
+      <vd-icon slot="end" name="chevron-right" />
+    </a>
+  </div>
+  @if (accounts().length === 0) {
+    <p class="muted">{{ t().empty }}</p>
+  } @else {
+    <ul class="list" role="list">
+      @for (a of accounts(); track a.id) {
+        <li class="row" [attr.data-negative]="a.balance < 0 || null">
+          <vd-icon class="icon" [name]="icons[a.kind]" />
+          <span class="name"
+            >{{ a.name }}
+            @if (a.last4) {
+              <span class="muted"> ·{{ a.last4 }}</span>
+            }
+          </span>
+          <span class="sum kp-money">{{ money(a.balance, a.currency) }}</span>
+        </li>
+      }
+    </ul>
+    @if (accounts().length > 1) {
+      <p class="row total">
+        <span class="name">{{ t().total }}</span>
+        <span class="sum kp-money">{{ total() }}</span>
+      </p>
+    }
+  }
+</section>

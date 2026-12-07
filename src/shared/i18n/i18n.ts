@@ -1,6 +1,6 @@
-import { DOCUMENT, Injectable, effect, inject } from '@angular/core';
+import { DOCUMENT, Injectable, computed, effect, inject } from '@angular/core';
 import { storedSetting } from '../lib/stored-setting';
-import { LOCALE_KEY, isLocale, preferredLocale, type Locale } from './locale';
+import { LOCALE_KEY, LOCALE_TAGS, isLocale, preferredLocale, type Locale } from './locale';
 
 /** The language of the app on this device. Switching it changes every open screen at once. */
 @Injectable({ providedIn: 'root' })
@@ -13,6 +13,8 @@ export class I18n {
   );
 
   readonly locale = this.setting.value;
+  /** BCP 47 tag for Intl and for Vadem components that take a `locale`. */
+  readonly tag = computed(() => LOCALE_TAGS[this.locale()]);
 
   constructor() {
     effect(() => {

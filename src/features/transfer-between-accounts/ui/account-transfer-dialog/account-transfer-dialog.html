@@ -1,0 +1,74 @@
+<dialog vdDialog size="sm" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ t().title }}</h2>
+    <p vdDialogDescription>{{ t().description }}</p>
+  </header>
+  @if (accounts().length < 2) {
+    <p vdDialogBody>{{ t().tooFew }}</p>
+  } @else {
+    <form vdDialogBody class="form" (submit)="save($event)">
+      <vd-field [label]="t().from">
+        <vd-select [value]="source()" (valueChange)="setSource($event)" required>
+          @for (a of accounts(); track a.id) {
+            <vd-option [value]="a.id" [label]="a.name"
+              >{{ a.name }} · {{ money(a.balance, a.currency) }}</vd-option
+            >
+          }
+        </vd-select>
+      </vd-field>
+      <vd-field [label]="t().to">
+        <vd-select
+          [value]="target()"
+          (valueChange)="setTarget($event)"
+          [placeholder]="t().choose"
+          required
+        >
+          @for (a of targets(); track a.id) {
+            <vd-option [value]="a.id" [label]="a.name"
+              >{{ a.name }} · {{ money(a.balance, a.currency) }}</vd-option
+            >
+          }
+        </vd-select>
+      </vd-field>
+      <vd-field
+        [label]="t().amount(symbol(sourceAccount()?.currency))"
+        [error]="invalid() ? t().invalid : ''"
+      >
+        <input
+          vdInput
+          name="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          required
+          [value]="amountText()"
+          (input)="setAmount($any($event.target).value)"
+        />
+      </vd-field>
+      @if (crossCurrency()) {
+        <vd-field
+          [label]="t().received(symbol(targetAccount()?.currency))"
+          [hint]="t().receivedHint"
+        >
+          <input
+            vdInput
+            name="received"
+            inputmode="decimal"
+            autocomplete="off"
+            required
+            [value]="receivedText()"
+            (input)="receivedText.set($any($event.target).value)"
+          />
+        </vd-field>
+      }
+      <div class="row">
+        <vd-field [label]="t().date">
+          <vd-date-picker [(value)]="day" [locale]="localeTag()" required />
+        </vd-field>
+        <vd-field [label]="t().note">
+          <input vdInput name="note" maxlength="200" />
+        </vd-field>
+      </div>
+      <button vdButton type="submit" variant="primary" [loading]="busy()">{{ t().save }}</button>
+    </form>
+  }
+</dialog>

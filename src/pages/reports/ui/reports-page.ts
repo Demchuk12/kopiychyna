@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Ledger, monthlyTotals, savingsRate, spendingByEnvelope } from '@entities/ledger';
+import { Ledger, monthlyTotals, savingsRate } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { Rates } from '@shared/api';
 import { I18n, LOCALE_TAGS, capitalize, injectMessages, injectMoneyFormat } from '@shared/i18n';
@@ -7,16 +7,16 @@ import { localDate, monthOf, shiftMonth } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdBarChart } from '@vadem/ui/chart';
-import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdStat } from '@vadem/ui/stat';
+import { MonthBreakdown } from '@widgets/month-breakdown';
 import { MESSAGES } from '../i18n/messages';
 
 const TREND_MONTHS = 6;
 
 @Component({
   selector: 'kp-reports-page',
-  imports: [VdButton, VD_CARD, VdBarChart, VD_EMPTY_STATE, VdIcon, VdStat],
+  imports: [VdButton, VD_CARD, VdBarChart, VdIcon, VdStat, MonthBreakdown],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './reports-page.scss',
   templateUrl: './reports-page.html',
@@ -80,21 +80,6 @@ export class ReportsPage {
         { name: this.t().income, values: totals.income.map((v) => v / 100) },
         { name: this.t().spending, values: totals.spending.map((v) => v / 100) },
       ],
-    };
-  });
-
-  protected readonly byEnvelope = computed(() => {
-    const rows = spendingByEnvelope(
-      this.month(),
-      this.ledger.expenses(),
-      this.ledger.envelopes(),
-      this.base(),
-      this.rates.table(),
-    );
-    return {
-      categories: rows.map((row) => row.envelope.name),
-      series: [{ name: this.t().spending, values: rows.map((row) => row.amount / 100) }],
-      height: Math.max(160, rows.length * 40 + 40),
     };
   });
 

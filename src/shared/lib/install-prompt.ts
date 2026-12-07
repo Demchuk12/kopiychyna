@@ -6,6 +6,35 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+/**
+ * How a person installs the app from where they are:
+ * - `prompt`: the browser's own install dialog, opened by a button (Chrome, Edge, Samsung Internet);
+ * - `ios`: Safari's Share menu, "Add to Home Screen" (every iPhone and iPad browser);
+ * - `in-app`: a messenger's built-in browser (Telegram, Instagram…), which cannot install at all;
+ * - `menu`: another phone browser, from its own menu (Firefox, or Chrome before it is ready);
+ * - `null`: already installed, or a desktop browser without an install dialog.
+ */
+export type InstallMode = 'prompt' | 'ios' | 'in-app' | 'menu' | null;
+
+const IN_APP = /telegram|instagram|fban|fbav|fb_iab|line\/|micromessenger|; wv\)/i;
+
+export function installMode(options: {
+  userAgent: string;
+  touchPoints: number;
+  installed: boolean;
+  canPrompt: boolean;
+}): InstallMode {
+  const { userAgent, touchPoints, installed, canPrompt } = options;
+  if (installed) return null;
+  if (IN_APP.test(userAgent)) return 'in-app';
+  if (canPrompt) return 'prompt';
+  // iPadOS presents itself as a Mac; only the touch screen gives it away.
+  if (/iphone|ipad|ipod/i.test(userAgent) || (/macintosh/i.test(userAgent) && touchPoints > 1)) {
+    return 'ios';
+  }
+  return /android|mobile/i.test(userAgent) ? 'menu' : null;
+}
+
 /** Whether the app can be installed here, and how. Inject early: the browser announces it once. */
 @Injectable({ providedIn: 'root' })
 export class InstallPrompt {
@@ -17,9 +46,13 @@ export class InstallPrompt {
 
   /** The browser has its own install dialog that a button can open. */
   readonly canPrompt = computed(() => this.deferred() !== null && !this.installed());
-  /** iOS has no such dialog: installing is only possible from Safari's Share menu. */
-  readonly needsManualSteps = computed(
-    () => !this.installed() && /iphone|ipad|ipod/i.test(this.window?.navigator.userAgent ?? ''),
+  readonly mode = computed(() =>
+    installMode({
+      userAgent: this.window?.navigator.userAgent ?? '',
+      touchPoints: this.window?.navigator.maxTouchPoints ?? 0,
+      installed: this.installed(),
+      canPrompt: this.canPrompt(),
+    }),
   );
 
   constructor() {
