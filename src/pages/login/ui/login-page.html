@@ -1,0 +1,18 @@
+<main class="page">
+  <section vdCard variant="raised" class="card">
+    <header class="head">
+      <img src="brand/favicon.svg" alt="" width="56" height="56" />
+      <h1>{{ t().name }}</h1>
+      <p class="tagline">{{ t().tagline }}</p>
+    </header>
+    <ul class="points" role="list">
+      @for (point of t().points; track $index) {
+        <li>
+          <vd-icon name="check-circle" />
+          <span>{{ point }}</span>
+        </li>
+      }
+    </ul>
+    <kp-sign-in-panel [returnTo]="returnTo() ?? '/'" />
+  </section>
+</main>

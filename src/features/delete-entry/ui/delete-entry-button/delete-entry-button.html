@@ -1,0 +1,20 @@
+<button
+  vdButton
+  variant="ghost"
+  size="sm"
+  iconOnly
+  [attr.aria-label]="t().label"
+  (click)="confirming.set(true)"
+>
+  <vd-icon name="trash" />
+</button>
+<vd-alert-dialog
+  [title]="t().title"
+  [description]="t().text[entry().kind]"
+  [confirmLabel]="t().confirm"
+  [cancelLabel]="t().cancel"
+  [errorText]="t().failed"
+  variant="danger"
+  [action]="remove"
+  [(open)]="confirming"
+/>

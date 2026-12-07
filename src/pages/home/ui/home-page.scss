@@ -1,0 +1,51 @@
+:host {
+  display: grid;
+  gap: var(--vd-space-6);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-3);
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    font-size: var(--vd-text-2xl);
+  }
+}
+
+.columns {
+  display: grid;
+  gap: var(--vd-space-6);
+}
+
+.title {
+  margin: 0 0 var(--vd-space-2);
+  font-size: var(--vd-text-lg);
+}
+
+/* Phones read tips first; wide screens keep the envelopes beside tips and recent entries. */
+@media (width >= 72rem) {
+  .columns {
+    grid-template-areas:
+      'envelopes tips'
+      'envelopes recent';
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 22rem;
+    align-items: start;
+  }
+
+  .tips {
+    grid-area: tips;
+  }
+
+  .envelopes {
+    grid-area: envelopes;
+  }
+
+  .recent {
+    grid-area: recent;
+  }
+}

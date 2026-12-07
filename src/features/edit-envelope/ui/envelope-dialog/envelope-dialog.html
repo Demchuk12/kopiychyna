@@ -1,0 +1,102 @@
+@let existing = envelope();
+<dialog vdDialog size="md" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ existing ? t().edit : t().create }}</h2>
+  </header>
+  <form vdDialogBody class="form" (submit)="save($event)">
+    <vd-field [label]="t().name">
+      <input vdInput name="name" maxlength="40" required [value]="existing?.name ?? ''" />
+    </vd-field>
+
+    <div class="row">
+      <div class="group">
+        <span class="label" id="kp-kind-label">{{ t().kind }}</span>
+        <vd-segmented
+          aria-labelledby="kp-kind-label"
+          [value]="chosenKind()"
+          (valueChange)="setKind($event)"
+        >
+          <vd-segment value="spending">{{ t().kinds.spending }}</vd-segment>
+          <vd-segment value="saving">{{ t().kinds.saving }}</vd-segment>
+        </vd-segmented>
+      </div>
+      <vd-field [label]="t().currency" [hint]="existing ? t().currencyHint : ''">
+        <vd-select [(value)]="currency" required>
+          @for (code of currencies; track code) {
+            <vd-option [value]="code" [label]="code">{{ code }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    </div>
+
+    <fieldset class="picker">
+      <legend class="label">{{ t().icon }}</legend>
+      @for (name of icons; track name) {
+        <label class="choice">
+          <input
+            type="radio"
+            name="icon"
+            [value]="name"
+            [checked]="icon() === name"
+            (change)="icon.set(name)"
+          />
+          <kp-envelope-icon [icon]="name" [hue]="hue()" size="sm" />
+          <span class="kp-visually-hidden">{{ name }}</span>
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="picker">
+      <legend class="label">{{ t().color }}</legend>
+      @for (h of hues; track $index) {
+        <label class="choice">
+          <input type="radio" name="hue" [checked]="hue() === h" (change)="hue.set(h)" />
+          <span class="swatch" [style.--kp-hue]="h" [attr.data-accent]="h === null || null"></span>
+          <span class="kp-visually-hidden">{{ h === null ? t().accent : t().hue(h) }}</span>
+        </label>
+      }
+    </fieldset>
+
+    @if (chosenKind() === 'saving') {
+      <div class="row">
+        <vd-field [label]="t().target" [error]="targetError() ? t().targetInvalid : ''">
+          <input
+            vdInput
+            name="target"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="targetText()"
+          />
+        </vd-field>
+        <vd-field [label]="t().targetDate">
+          <input vdInput type="date" name="targetDate" [value]="existing?.targetDate ?? ''" />
+        </vd-field>
+      </div>
+    }
+
+    <div class="actions">
+      <button vdButton type="submit" variant="primary" [loading]="busy()">{{ t().save }}</button>
+      @if (existing) {
+        @if (existing.archived) {
+          <button vdButton type="button" variant="ghost" (click)="restore()">
+            {{ t().restore }}
+          </button>
+        } @else {
+          <button vdButton type="button" variant="ghost" (click)="confirmingArchive.set(true)">
+            {{ t().archive }}
+          </button>
+        }
+      }
+    </div>
+  </form>
+</dialog>
+
+<vd-alert-dialog
+  [title]="t().archiveTitle(existing?.name ?? '')"
+  [description]="t().archiveText"
+  [confirmLabel]="t().archive"
+  [cancelLabel]="t().cancel"
+  variant="danger"
+  [action]="archive"
+  [(open)]="confirmingArchive"
+/>

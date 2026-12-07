@@ -1,0 +1,34 @@
+<main class="page">
+  <header class="head">
+    <img src="brand/favicon.svg" alt="" width="48" height="48" />
+    <h1>{{ code() ? t().invited : t().title }}</h1>
+    @if (!code()) {
+      <p>{{ t().text }}</p>
+    }
+  </header>
+
+  @if (membership.state() === 'ready') {
+    <section vdCard class="card">
+      <p>{{ t().already }}</p>
+      <a vdButton variant="primary" routerLink="/">{{ t().home }}</a>
+    </section>
+  } @else {
+    <div class="cards" [class.invited]="!!code()">
+      <section vdCard class="card join" aria-labelledby="join-title">
+        <h2 id="join-title">{{ t().join }}</h2>
+        <p class="text">{{ t().joinText }}</p>
+        <kp-join-household-form [code]="code()" />
+      </section>
+      <p class="or" aria-hidden="true">{{ t().or }}</p>
+      <section vdCard class="card create" aria-labelledby="create-title">
+        <h2 id="create-title">{{ t().create }}</h2>
+        <p class="text">{{ t().createText }}</p>
+        <kp-create-household-form />
+      </section>
+    </div>
+  }
+
+  <button vdButton variant="ghost" size="sm" class="sign-out" (click)="signOut()">
+    {{ t().signOut }}
+  </button>
+</main>

@@ -1,0 +1,49 @@
+<a vdButton variant="ghost" size="sm" routerLink="/incomes" class="back">
+  <vd-icon slot="start" name="arrow-left" />
+  {{ t().back }}
+</a>
+
+@if (income(); as inc) {
+  <header vdCard class="head">
+    <div>
+      <h1>{{ inc.source }}</h1>
+      <p class="muted">{{ meta() }}</p>
+      @if (inc.note) {
+        <p class="muted">{{ inc.note }}</p>
+      }
+    </div>
+    <div class="sums">
+      <p class="amount kp-money">{{ money(inc.amount, inc.currency) }}</p>
+      @if (remaining() > 0) {
+        <p class="muted">
+          {{ t().remaining }}: <span class="kp-money">{{ money(remaining(), inc.currency) }}</span>
+        </p>
+      }
+    </div>
+    @if (entry(); as e) {
+      <kp-delete-entry-button class="delete" [entry]="e" (deleted)="afterDelete()" />
+    }
+  </header>
+
+  @if (remaining() > 0) {
+    <kp-distribute-form [income]="inc" [remaining]="remaining()" />
+  } @else {
+    <div vdEmptyState icon="check-circle" size="sm">
+      <p vdEmptyStateTitle>{{ t().done }}</p>
+      <p vdEmptyStateDescription>{{ t().doneText }}</p>
+      <a vdButton routerLink="/">{{ t().home }}</a>
+    </div>
+  }
+
+  @if (distributed().length > 0) {
+    <section vdCard aria-labelledby="kp-distributed-title">
+      <h2 id="kp-distributed-title" class="section-title">{{ t().already }}</h2>
+      <kp-activity-list [entries]="distributed()" />
+    </section>
+  }
+} @else {
+  <div vdEmptyState icon="search">
+    <p vdEmptyStateTitle>{{ t().notFound }}</p>
+    <p vdEmptyStateDescription>{{ t().notFoundText }}</p>
+  </div>
+}

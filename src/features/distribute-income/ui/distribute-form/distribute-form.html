@@ -1,0 +1,83 @@
+@let inc = income();
+<form class="form" (submit)="save($event)">
+  @if (templates().length > 0) {
+    <vd-field [label]="t().template" class="template">
+      <vd-select [value]="template()" (valueChange)="chooseTemplate($event)">
+        <vd-option value="" [label]="t().manual">{{ t().manual }}</vd-option>
+        @for (item of templates(); track item.id) {
+          <vd-option [value]="item.id" [label]="item.name">{{ item.name }}</vd-option>
+        }
+      </vd-select>
+    </vd-field>
+  }
+
+  <fieldset class="lines">
+    <legend class="kp-visually-hidden">{{ t().envelopes }}</legend>
+    @for (e of envelopes(); track e.id) {
+      @let line = lineOf(e.id);
+      <div class="line">
+        <kp-envelope-icon [icon]="e.icon" [hue]="e.color" size="sm" />
+        <div class="who">
+          <label class="name" [for]="'kp-from-' + e.id">{{ e.name }}</label>
+          <span class="balance kp-money">{{ t().balance(money(e.balance, e.currency)) }}</span>
+        </div>
+        <div class="inputs">
+          <input
+            vdInput
+            class="sum"
+            inputmode="decimal"
+            autocomplete="off"
+            [id]="'kp-from-' + e.id"
+            [attr.aria-label]="t().amountFor(e.name, incomeSymbol())"
+            [placeholder]="incomeSymbol()"
+            [value]="line.from"
+            (input)="setFrom(e, $any($event.target).value)"
+          />
+          @if (foreign(e) && line.from) {
+            <input
+              vdInput
+              class="sum"
+              inputmode="decimal"
+              autocomplete="off"
+              [attr.aria-label]="t().receivedFor(e.name, symbol(e.currency))"
+              [placeholder]="symbol(e.currency)"
+              [value]="line.to"
+              (input)="setTo(e, $any($event.target).value)"
+            />
+          }
+        </div>
+        <button type="button" vdButton variant="ghost" size="sm" class="rest" (click)="rest(e)">
+          {{ t().rest }}
+        </button>
+      </div>
+    }
+  </fieldset>
+
+  <footer class="footer" aria-live="polite">
+    <div>
+      <p class="progress kp-money">
+        {{ t().distributed(money(used(), inc.currency), money(remaining(), inc.currency)) }}
+      </p>
+      @if (left() >= 0) {
+        <p class="left kp-money">{{ t().left(money(left(), inc.currency)) }}</p>
+      } @else {
+        <p class="left over kp-money">{{ t().over(money(-left(), inc.currency)) }}</p>
+      }
+      @if (error()) {
+        <p class="left over" role="alert">{{ error() }}</p>
+      }
+    </div>
+    <div class="buttons">
+      <button type="button" vdButton variant="ghost" (click)="clear()">{{ t().clear }}</button>
+      <button
+        vdButton
+        type="submit"
+        variant="primary"
+        [loading]="busy()"
+        [disabled]="used() === 0 || left() < 0"
+      >
+        {{ t().save }}
+      </button>
+    </div>
+  </footer>
+</form>

@@ -1,0 +1,84 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/">
+      <img src="brand/favicon.svg" alt="" width="32" height="32" />
+      <span>{{ t().name }}</span>
+    </a>
+    <p class="household">{{ membership.household()?.name }}</p>
+    <button vdButton variant="primary" class="add" (click)="adding.set(true)">
+      <vd-icon slot="start" name="plus" />
+      {{ t().addExpense }}
+    </button>
+    <nav vdNavigationList [label]="t().nav.label">
+      <ul role="list">
+        @for (item of nav; track item.path) {
+          <li>
+            <a
+              vdNavigationLink
+              [routerLink]="item.path"
+              routerLinkActive
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+              ariaCurrentWhenActive="page"
+            >
+              <vd-icon slot="start" [name]="item.icon" />
+              <span>{{ t().nav[item.key] }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    @switch (ledger.status()) {
+      @case ('ready') {
+        <router-outlet />
+      }
+      @case ('error') {
+        <div vdAlert variant="danger" role="alert">
+          <p>{{ t().loadFailed }}</p>
+          <button vdButton size="sm" (click)="ledger.reload()">{{ t().retry }}</button>
+        </div>
+      }
+      @default {
+        <div class="loading" aria-busy="true">
+          <div vdSkeleton shape="text" size="lg" class="loading-title"></div>
+          <div class="loading-grid">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div vdSkeleton shape="rectangle"></div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </main>
+
+  <nav class="tabbar" [attr.aria-label]="t().nav.label">
+    @for (item of nav; track item.path; let i = $index) {
+      @if (i === 2) {
+        <button
+          vdButton
+          variant="primary"
+          iconOnly
+          class="fab"
+          [attr.aria-label]="t().addExpense"
+          (click)="adding.set(true)"
+        >
+          <vd-icon name="plus" />
+        </button>
+      }
+      <a
+        class="tab"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        ariaCurrentWhenActive="page"
+      >
+        <vd-icon [name]="item.icon" />
+        <span>{{ t().nav[item.key] }}</span>
+      </a>
+    }
+  </nav>
+</div>
+
+<kp-expense-dialog [(open)]="adding" />

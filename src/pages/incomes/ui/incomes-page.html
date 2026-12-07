@@ -1,0 +1,43 @@
+<header class="head">
+  <h1>{{ t().title }}</h1>
+  <button vdButton variant="primary" (click)="adding.set(true)">
+    <vd-icon slot="start" name="plus" />
+    {{ t().add }}
+  </button>
+</header>
+
+@if (groups().length === 0) {
+  <div vdEmptyState icon="trending-up">
+    <p vdEmptyStateTitle>{{ t().empty }}</p>
+    <p vdEmptyStateDescription>{{ t().emptyText }}</p>
+  </div>
+} @else {
+  @for (group of groups(); track group.month) {
+    <section class="month" [attr.aria-labelledby]="'kp-month-' + group.month">
+      <header class="month-head">
+        <h2 [id]="'kp-month-' + group.month">{{ group.label }}</h2>
+        <span class="muted kp-money">{{ t().month }}: {{ group.total }}</span>
+      </header>
+      <ul class="list" role="list">
+        @for (income of group.incomes; track income.id) {
+          <li vdCard [interactive]="true" class="item">
+            <a vdCardLink class="source" [routerLink]="['/incomes', income.id]">{{
+              income.source
+            }}</a>
+            <span class="muted">{{ day(income.receivedOn) }}</span>
+            <span class="amount kp-money">{{ money(income.amount, income.currency) }}</span>
+            @if (left(income) > 0) {
+              <span vdBadge variant="warning" class="status">{{
+                t().left(money(left(income), income.currency))
+              }}</span>
+            } @else {
+              <span vdBadge variant="success" class="status">{{ t().done }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}
+
+<kp-income-dialog [(open)]="adding" />

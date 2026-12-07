@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  block-size: 100%;
+}
+
+.card {
+  display: grid;
+  gap: var(--vd-space-2);
+  block-size: 100%;
+  box-sizing: border-box;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--vd-space-3);
+  min-inline-size: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--vd-color-text);
+  font-weight: var(--vd-weight-semibold);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balance {
+  margin: 0;
+  font-size: var(--vd-text-xl);
+  font-weight: var(--vd-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-negative] .balance,
+.danger {
+  color: var(--vd-color-danger-text);
+}
+
+.note {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+progress {
+  inline-size: 100%;
+}
+
+/* A narrow card (two columns on a phone) stacks the icon above a name that may wrap. */
+@container (width < 12rem) {
+  .head {
+    flex-direction: column;
+    align-items: start;
+    gap: var(--vd-space-2);
+  }
+
+  .name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .balance {
+    font-size: var(--vd-text-lg);
+  }
+}

@@ -1,0 +1,82 @@
+@let existing = template();
+<dialog vdDialog size="md" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ existing ? t().edit : t().create }}</h2>
+    <p vdDialogDescription>{{ t().hint }}</p>
+  </header>
+  <form vdDialogBody class="form" (submit)="save($event)">
+    <vd-field [label]="t().name">
+      <input
+        vdInput
+        name="name"
+        maxlength="40"
+        required
+        [value]="existing?.name ?? ''"
+        [placeholder]="t().namePlaceholder"
+      />
+    </vd-field>
+
+    <ul class="rows" role="list">
+      @for (e of envelopes(); track e.id) {
+        @let r = row(e.id);
+        <li class="row">
+          <kp-envelope-icon [icon]="e.icon" [hue]="e.color" size="sm" />
+          <span class="name">{{ e.name }}</span>
+          <vd-segmented
+            size="sm"
+            [attr.aria-label]="t().mode(e.name)"
+            [value]="r.mode"
+            (valueChange)="setMode(e.id, $event)"
+          >
+            @for (mode of modes; track mode) {
+              <vd-segment [value]="mode">{{
+                mode === 'fixed' ? baseSymbol() : t().modes[mode]
+              }}</vd-segment>
+            }
+          </vd-segmented>
+          @if (r.mode !== 'none') {
+            <input
+              vdInput
+              class="value"
+              inputmode="decimal"
+              autocomplete="off"
+              [attr.aria-label]="t().value(e.name)"
+              [placeholder]="r.mode === 'percent' ? '%' : baseSymbol()"
+              [value]="r.value"
+              (input)="setValue(e.id, $any($event.target).value)"
+            />
+          }
+        </li>
+      }
+    </ul>
+
+    <p class="total" [class.over]="percentTotal() > 100" aria-live="polite">
+      {{ t().total(percentText()) }}
+      @if (percentTotal() > 100) {
+        · {{ t().over }}
+      }
+    </p>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button vdButton type="submit" variant="primary" [loading]="busy()">{{ t().save }}</button>
+      @if (existing) {
+        <button vdButton type="button" variant="ghost" (click)="confirmingRemove.set(true)">
+          {{ t().remove }}
+        </button>
+      }
+    </div>
+  </form>
+</dialog>
+
+<vd-alert-dialog
+  [title]="t().removeTitle(existing?.name ?? '')"
+  [description]="t().removeText"
+  [confirmLabel]="t().remove"
+  [cancelLabel]="t().cancel"
+  variant="danger"
+  [action]="remove"
+  [(open)]="confirmingRemove"
+/>

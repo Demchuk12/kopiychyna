@@ -1,0 +1,45 @@
+import { monthlyTotals, spendingByEnvelope } from './reports';
+import { RATES, envelope, expense, income } from './fixtures.spec-helpers';
+
+describe('reports', () => {
+  const envelopes = [
+    envelope('food'),
+    envelope('trip', { currency: 'USD' }),
+    envelope('cushion', { kind: 'saving' }),
+  ];
+  const expenses = [
+    expense('food', 1000, '2026-11-03'),
+    expense('trip', 100, '2026-11-04'),
+    expense('cushion', 5000, '2026-11-05'),
+    expense('food', 7, '2026-10-30'),
+  ];
+
+  it('totals months in the base currency, leaving savings out of spending', () => {
+    const totals = monthlyTotals(
+      ['2026-10', '2026-11'],
+      [income('a', 100, '2026-11-01', 'USD')],
+      expenses,
+      envelopes,
+      'UAH',
+      RATES,
+    );
+    expect(totals).toEqual({
+      months: ['2026-10', '2026-11'],
+      income: [0, 4000],
+      spending: [7, 5000],
+    });
+  });
+
+  it('ranks envelopes by what they spent', () => {
+    expect(
+      spendingByEnvelope('2026-11', expenses, envelopes, 'UAH', RATES).map((s) => [
+        s.envelope.id,
+        s.amount,
+      ]),
+    ).toEqual([
+      ['cushion', 5000],
+      ['trip', 4000],
+      ['food', 1000],
+    ]);
+  });
+});

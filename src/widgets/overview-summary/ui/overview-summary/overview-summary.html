@@ -1,0 +1,23 @@
+@let f = figures();
+<div class="stats">
+  <div vdCard class="stat main">
+    <vd-stat [label]="t().inEnvelopes" [value]="f.inEnvelopes" [caption]="f.saved" />
+  </div>
+  <div vdCard class="stat">
+    <vd-stat [label]="t().spent" [value]="f.spent" [caption]="f.caption" size="sm" />
+  </div>
+  <div vdCard class="stat">
+    <vd-stat [label]="t().income" [value]="f.income" [caption]="f.caption" size="sm" />
+  </div>
+</div>
+
+@if (nextIncome(); as incomeId) {
+  <section vdCard class="unallocated" aria-labelledby="kp-unallocated-title">
+    <div>
+      <h2 id="kp-unallocated-title" class="label">{{ t().unallocated }}</h2>
+      <p class="sum kp-money">{{ unallocated() }}</p>
+      <p class="text">{{ t().unallocatedText }}</p>
+    </div>
+    <a vdButton variant="primary" [routerLink]="['/incomes', incomeId]">{{ t().distribute }}</a>
+  </section>
+}

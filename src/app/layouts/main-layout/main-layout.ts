@@ -1,0 +1,64 @@
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Ledger } from '@entities/ledger';
+import { Membership, Session } from '@entities/session';
+import { ExpenseDialog } from '@features/add-expense';
+import { injectMessages } from '@shared/i18n';
+import { VD_ALERT } from '@vadem/ui/alert';
+import { VdButton } from '@vadem/ui/button';
+import { VdIcon, type VdIconName } from '@vadem/ui/icon';
+import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
+import { VdSkeleton } from '@vadem/ui/skeleton';
+import { MESSAGES } from '../../i18n/messages';
+
+interface NavItem {
+  path: string;
+  icon: VdIconName;
+  key: 'home' | 'incomes' | 'reports' | 'settings';
+}
+
+const NAV: readonly NavItem[] = [
+  { path: '/', icon: 'layout-dashboard', key: 'home' },
+  { path: '/incomes', icon: 'trending-up', key: 'incomes' },
+  { path: '/reports', icon: 'bar-chart', key: 'reports' },
+  { path: '/settings', icon: 'settings', key: 'settings' },
+];
+
+/**
+ * The signed-in app: a sidebar on wide screens, a tab bar with a central "+" on phones. It opens
+ * the household's books for every page inside it.
+ */
+@Component({
+  selector: 'kp-main-layout',
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    VD_ALERT,
+    VdButton,
+    VdIcon,
+    VD_NAVIGATION_LIST,
+    VdSkeleton,
+    ExpenseDialog,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './main-layout.scss',
+  templateUrl: './main-layout.html',
+})
+export class MainLayout {
+  protected readonly t = injectMessages(MESSAGES);
+  protected readonly ledger = inject(Ledger);
+  protected readonly membership = inject(Membership);
+  protected readonly nav = NAV;
+  protected readonly adding = signal(false);
+
+  constructor() {
+    const session = inject(Session);
+    effect(() => {
+      const household = this.membership.household();
+      const user = session.user();
+      if (household && user) this.ledger.connect(household.id, user.id);
+      else this.ledger.disconnect();
+    });
+  }
+}

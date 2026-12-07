@@ -1,0 +1,25 @@
+<section class="panel" aria-labelledby="kp-tips-title">
+  <h2 id="kp-tips-title" class="title">{{ t().title }}</h2>
+  @if (tips().length === 0) {
+    <div vdAlert variant="success">{{ t().allGood }}</div>
+  } @else {
+    <ul class="list" role="list">
+      @for (view of tips(); track $index) {
+        <li vdAlert [variant]="variants[view.tip.tone]" class="tip">
+          <p class="text">{{ view.text }}</p>
+          @if (view.action; as action) {
+            <a
+              vdButton
+              size="sm"
+              variant="secondary"
+              [routerLink]="action.link"
+              [queryParams]="action.query"
+            >
+              {{ action.label }}
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,28 @@
+<form class="form" (submit)="join($event)">
+  <vd-field [label]="t().join.code">
+    <input
+      vdInput
+      name="code"
+      class="code"
+      maxlength="8"
+      autocapitalize="characters"
+      autocomplete="off"
+      spellcheck="false"
+      required
+      [value]="code() ?? ''"
+    />
+  </vd-field>
+  <vd-field [label]="t().join.yourName">
+    <input
+      vdInput
+      name="displayName"
+      maxlength="40"
+      required
+      autocomplete="given-name"
+      [value]="suggestedName"
+    />
+  </vd-field>
+  <button vdButton type="submit" [variant]="code() ? 'primary' : 'secondary'" [loading]="busy()">
+    {{ t().join.submit }}
+  </button>
+</form>

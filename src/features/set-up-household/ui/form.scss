@@ -1,0 +1,17 @@
+.form {
+  display: grid;
+  gap: var(--vd-space-4);
+}
+
+.check {
+  display: flex;
+  gap: var(--vd-space-2);
+  align-items: start;
+  font-size: var(--vd-text-sm);
+}
+
+.code {
+  font-family: var(--vd-font-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}

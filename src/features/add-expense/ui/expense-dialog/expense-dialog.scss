@@ -1,0 +1,15 @@
+.form {
+  display: grid;
+  gap: var(--vd-space-4);
+}
+
+.amount {
+  font-size: var(--vd-text-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--vd-space-3);
+}

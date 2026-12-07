@@ -1,0 +1,78 @@
+<a vdButton variant="ghost" size="sm" routerLink="/" class="back">
+  <vd-icon slot="start" name="arrow-left" />
+  {{ t().back }}
+</a>
+
+@if (envelope(); as e) {
+  <header class="head">
+    <kp-envelope-icon [icon]="e.icon" [hue]="e.color" />
+    <div class="title">
+      <h1>{{ e.name }}</h1>
+      <div class="badges">
+        <span vdBadge [variant]="e.kind === 'saving' ? 'info' : 'neutral'">{{
+          t().kinds[e.kind]
+        }}</span>
+        <span vdBadge variant="neutral">{{ e.currency }}</span>
+        @if (e.archived) {
+          <span vdBadge variant="warning">{{ t().archived }}</span>
+        }
+      </div>
+    </div>
+  </header>
+
+  <section vdCard class="summary">
+    <div>
+      <p class="label">{{ t().balance }}</p>
+      <p class="balance kp-money" [class.negative]="e.balance < 0">
+        {{ money(e.balance, e.currency) }}
+      </p>
+      <p class="muted">
+        {{ t().spentThisMonth }}:
+        <span class="kp-money">{{ money(spentThisMonth(), e.currency) }}</span>
+      </p>
+    </div>
+    @if (goal(); as g) {
+      <div class="goal">
+        <p class="muted">{{ g.text }}</p>
+        <progress
+          vdProgress
+          [variant]="g.share === 1 ? 'success' : 'accent'"
+          [value]="g.share"
+          max="1"
+          [attr.aria-label]="t().goalProgress"
+        ></progress>
+        <p class="muted">
+          {{ g.left > 0 ? t().goalLeft(money(g.left, e.currency)) : t().goalDone }}
+        </p>
+      </div>
+    }
+    <div class="actions">
+      <button vdButton variant="primary" (click)="addingExpense.set(true)">
+        <vd-icon slot="start" name="minus" />
+        {{ t().addExpense }}
+      </button>
+      <button vdButton (click)="transferring.set(true)">
+        <vd-icon slot="start" name="arrow-up-down" />
+        {{ t().transfer }}
+      </button>
+      <button vdButton variant="ghost" (click)="editing.set(true)">
+        <vd-icon slot="start" name="pencil" />
+        {{ t().edit }}
+      </button>
+    </div>
+  </section>
+
+  <section vdCard aria-labelledby="kp-history-title">
+    <h2 id="kp-history-title" class="section-title">{{ t().history }}</h2>
+    <kp-activity-list [entries]="history()" [envelopeId]="e.id" />
+  </section>
+
+  <kp-expense-dialog [(open)]="addingExpense" [envelopeId]="e.id" />
+  <kp-transfer-dialog [(open)]="transferring" [from]="e" [to]="transferTo() ?? null" />
+  <kp-envelope-dialog [(open)]="editing" [envelope]="e" />
+} @else {
+  <div vdEmptyState icon="search">
+    <p vdEmptyStateTitle>{{ t().notFound }}</p>
+    <p vdEmptyStateDescription>{{ t().notFoundText }}</p>
+  </div>
+}

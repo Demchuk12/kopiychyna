@@ -1,0 +1,77 @@
+:host {
+  display: grid;
+  gap: var(--vd-space-5);
+}
+
+.back {
+  justify-self: start;
+}
+
+.head {
+  display: flex;
+  gap: var(--vd-space-3);
+  align-items: center;
+
+  kp-envelope-icon {
+    --kp-icon-size: 3rem;
+    font-size: var(--vd-text-xl);
+  }
+}
+
+.title h1 {
+  margin: 0;
+  font-size: var(--vd-text-2xl);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-1);
+}
+
+.summary {
+  display: grid;
+  gap: var(--vd-space-4);
+}
+
+.label {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+.balance {
+  margin: 0;
+  font-size: var(--vd-text-4xl);
+  font-weight: var(--vd-weight-bold);
+
+  &.negative {
+    color: var(--vd-color-danger-text);
+  }
+}
+
+.muted {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+.goal {
+  display: grid;
+  gap: var(--vd-space-1-5);
+
+  progress {
+    inline-size: 100%;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-2);
+}
+
+.section-title {
+  margin: 0 0 var(--vd-space-2);
+  font-size: var(--vd-text-lg);
+}

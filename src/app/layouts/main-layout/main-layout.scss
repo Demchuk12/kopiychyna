@@ -1,0 +1,121 @@
+.shell {
+  min-block-size: 100dvh;
+}
+
+.content {
+  box-sizing: border-box;
+  inline-size: min(100%, 64rem);
+  margin-inline: auto;
+  padding: var(--vd-space-4);
+  /* Room for the tab bar and the phone's home indicator. */
+  padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+}
+
+.sidebar {
+  display: none;
+}
+
+.tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding-block-end: env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--vd-color-border);
+  background: var(--vd-color-surface-glass, var(--vd-color-surface));
+  backdrop-filter: blur(12px);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: var(--vd-space-0-5);
+  padding-block: var(--vd-space-2);
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-xs);
+  text-decoration: none;
+
+  &.active {
+    color: var(--vd-color-text-accent);
+    font-weight: var(--vd-weight-semibold);
+  }
+}
+
+.fab {
+  justify-self: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--vd-radius-full);
+  translate: 0 calc(var(--vd-space-3) * -1);
+  box-shadow: var(--vd-shadow-md);
+}
+
+.loading {
+  display: grid;
+  gap: var(--vd-space-4);
+}
+
+.loading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--vd-space-3);
+
+  [vdSkeleton] {
+    block-size: 7rem;
+  }
+}
+
+@media (width >= 48rem) {
+  .shell {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+  }
+
+  .tabbar {
+    display: none;
+  }
+
+  .sidebar {
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--vd-space-4);
+    block-size: 100dvh;
+    box-sizing: border-box;
+    padding: var(--vd-space-5) var(--vd-space-4);
+    border-inline-end: 1px solid var(--vd-color-border);
+    background: var(--vd-color-surface-sunken);
+  }
+
+  .content {
+    padding: var(--vd-space-8) var(--vd-space-6);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--vd-space-2);
+  color: var(--vd-color-text);
+  font-size: var(--vd-text-lg);
+  font-weight: var(--vd-weight-bold);
+  text-decoration: none;
+}
+
+.household {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+.add {
+  inline-size: 100%;
+}
+
+.loading-title {
+  inline-size: 12rem;
+}

@@ -1,0 +1,41 @@
+:host {
+  display: grid;
+  gap: var(--vd-space-5);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-3);
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    font-size: var(--vd-text-2xl);
+  }
+}
+
+.months {
+  display: flex;
+  gap: var(--vd-space-1);
+  align-items: center;
+}
+
+.month {
+  min-inline-size: 9rem;
+  font-weight: var(--vd-weight-semibold);
+  text-align: center;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--vd-space-3);
+}
+
+.note {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}

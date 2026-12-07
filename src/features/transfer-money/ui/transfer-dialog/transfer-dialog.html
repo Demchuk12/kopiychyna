@@ -1,0 +1,61 @@
+@let source = from();
+<dialog vdDialog size="sm" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ t().title(source.name) }}</h2>
+    <p vdDialogDescription>{{ t().available(money(source.balance, source.currency)) }}</p>
+  </header>
+  @if (targets().length === 0) {
+    <p vdDialogBody>{{ t().noTargets }}</p>
+  } @else {
+    <form vdDialogBody class="form" (submit)="save($event)">
+      <vd-field [label]="t().to">
+        <vd-select
+          [value]="target()"
+          (valueChange)="setTarget($event)"
+          [placeholder]="t().choose"
+          required
+        >
+          @for (e of targets(); track e.id) {
+            <vd-option [value]="e.id" [label]="e.name"
+              >{{ e.name }} · {{ money(e.balance, e.currency) }}</vd-option
+            >
+          }
+        </vd-select>
+      </vd-field>
+      <vd-field
+        [label]="t().amount(symbol(source.currency))"
+        [error]="invalid() ? t().invalid : ''"
+      >
+        <input
+          vdInput
+          name="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          required
+          [value]="amountText()"
+          (input)="setAmount($any($event.target).value)"
+        />
+      </vd-field>
+      @if (crossCurrency()) {
+        <vd-field
+          [label]="t().received(symbol(targetEnvelope()!.currency))"
+          [hint]="t().receivedHint"
+        >
+          <input
+            vdInput
+            name="received"
+            inputmode="decimal"
+            autocomplete="off"
+            required
+            [value]="receivedText()"
+            (input)="receivedText.set($any($event.target).value)"
+          />
+        </vd-field>
+      }
+      <vd-field [label]="t().note">
+        <input vdInput name="note" maxlength="200" />
+      </vd-field>
+      <button vdButton type="submit" variant="primary" [loading]="busy()">{{ t().save }}</button>
+    </form>
+  }
+</dialog>

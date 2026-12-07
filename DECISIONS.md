@@ -1,0 +1,69 @@
+# Decisions
+
+## D1 — Clients write tables under RLS; triggers keep the books (differs from vadem-quiz)
+
+The quiz routes every write through security-definer functions because players are anonymous and
+must not see each other's secrets. Here both people are authenticated members who may see and
+change everything in their household, so plain table writes under RLS are enough and simpler.
+Consistency that must hold whatever the client sends lives in triggers: an income cannot be
+distributed beyond its amount (the income row is locked while checking), an allocation's source
+currency must match, a same-currency allocation has equal sides, an envelope's currency is fixed
+once money moved through it. Only membership changes go through functions (`create_household`,
+`create_invite`, `accept_invite`). Direct, idempotent writes with client-generated ids also suit the
+planned offline queue.
+
+## D2 — One table for distributions and transfers
+
+`allocations` is "money entering an envelope", from an income (`income_id`) or from another
+envelope (`from_envelope_id`); exactly one is set. Balances are a view: allocations in − allocations
+out − expenses. Deleting an income cascades to its distributions, so the books stay consistent.
+
+## D3 — Multiple currencies: each envelope has one, conversions record the rate paid
+
+Envelopes and incomes carry a currency. An allocation across currencies stores both sides
+(`amount_from` in the source currency, `amount_to` in the envelope's), so the actual bank rate is
+kept, not the official one. Template fixed sums are in the household's base currency; a template
+puts fixed sums first, then percentages of what is left after them.
+
+## D4 — NBU rates are read by the browser (differs from the plan)
+
+The plan had an Edge Function and a rates table. The NBU API answers with
+`access-control-allow-origin: *`, so the client fetches it directly and caches it in localStorage for
+the day. Rates only convert sums for display and suggest a rate in forms; stored money never
+depends on them. No function, no table, nothing to schedule.
+
+## D5 — Realtime reloads a snapshot instead of patching rows
+
+On any change in the household's tables (the other person's write, or one's own) the ledger reloads
+the recent picture: envelopes with balances, a year of incomes, allocations and expenses, templates,
+and every income still not fully distributed. A family's year is small, and one consistent snapshot
+avoids recomputing balances client-side. Several row events within 250 ms cause one reload.
+
+## D6 — Password sign-in exists only locally
+
+Production signs in with Google only. The local Supabase stack has no Google OAuth client, so
+`environment.ts` enables a password form (it signs up on first use). The production environment file
+turns it off; the cloud project should also disable e-mail sign-ups.
+
+## D7 — One household per person
+
+`household_members.user_id` is unique: the app opens straight into the person's budget, and the
+invite flow refuses someone who already has one. Several budgets per account can come later.
+
+## D8 — Tips are pure rules with numbers, worded by the UI
+
+`entities/ledger/lib/tips.ts` returns typed findings (overspent envelope and a donor that can cover
+it, money undistributed for more than 3 days, an envelope 30% above its usual month, last month's
+savings rate below 10% or from 20%, emergency fund under 3 months of spending, goal pace, goal
+reached, no savings envelope). The tips panel words them per language and links the step that fixes
+each. Unit-tested without Angular.
+
+## D9 — Bundle budget raised to 800 kB
+
+The initial bundle is ~750 kB raw / ~160 kB transferred: Angular, supabase-js (auth is needed before
+the first route) and Vadem's full stylesheet. Acceptable for an installed PWA; pages are lazy.
+
+## D10 — Copper accent
+
+`--vd-hue-accent: 55` — a coin's warm copper, matching the name. The favicon and PWA icons are a
+copper coin with the hryvnia sign.

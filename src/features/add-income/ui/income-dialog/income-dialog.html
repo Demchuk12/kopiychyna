@@ -1,0 +1,53 @@
+<dialog vdDialog size="sm" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ t().title }}</h2>
+  </header>
+  <form vdDialogBody class="form" (submit)="save($event)">
+    <div class="row amount-row">
+      <vd-field [label]="t().amount" [error]="amountError() ? t().amountInvalid : ''">
+        <input
+          vdInput
+          name="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          required
+          autofocus
+          class="amount"
+        />
+      </vd-field>
+      <vd-field [label]="t().currency">
+        <vd-select [(value)]="currency" required>
+          @for (code of currencies; track code) {
+            <vd-option [value]="code" [label]="code">{{ code }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    </div>
+    <vd-field [label]="t().source">
+      <input
+        vdInput
+        name="source"
+        maxlength="60"
+        required
+        list="kp-income-sources"
+        [placeholder]="t().sourcePlaceholder"
+      />
+      <datalist id="kp-income-sources">
+        @for (source of sources(); track source) {
+          <option [value]="source"></option>
+        }
+      </datalist>
+    </vd-field>
+    <div class="row">
+      <vd-field [label]="t().date">
+        <input vdInput type="date" name="date" [value]="today()" required />
+      </vd-field>
+      <vd-field [label]="t().note">
+        <input vdInput name="note" maxlength="200" />
+      </vd-field>
+    </div>
+    <button vdButton type="submit" variant="primary" size="lg" [loading]="busy()">
+      {{ t().save }}
+    </button>
+  </form>
+</dialog>

@@ -1,0 +1,21 @@
+:host {
+  --kp-icon-size: 2.5rem;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--kp-icon-size);
+  block-size: var(--kp-icon-size);
+  border-radius: var(--vd-radius-full);
+  color: var(--vd-color-text-accent);
+  background: var(--vd-color-action-subtle);
+}
+
+:host([style*='--kp-hue']) {
+  color: oklch(from var(--vd-color-text-accent) l c var(--kp-hue));
+  background: oklch(from var(--vd-color-action-subtle) l c var(--kp-hue));
+}
+
+:host([data-size='sm']) {
+  --kp-icon-size: 2rem;
+  font-size: var(--vd-text-sm);
+}

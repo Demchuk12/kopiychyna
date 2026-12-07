@@ -1,0 +1,21 @@
+:host {
+  display: grid;
+  gap: var(--vd-space-6);
+}
+
+.google {
+  inline-size: 100%;
+}
+
+.dev {
+  display: grid;
+  gap: var(--vd-space-3);
+  padding-block-start: var(--vd-space-4);
+  border-block-start: 1px dashed var(--vd-color-border);
+}
+
+.dev-title {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}

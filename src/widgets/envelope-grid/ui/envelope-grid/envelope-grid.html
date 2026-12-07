@@ -1,0 +1,35 @@
+@if (empty()) {
+  <div vdEmptyState icon="package">
+    <p vdEmptyStateTitle>{{ t().empty }}</p>
+    <p vdEmptyStateDescription>{{ t().emptyText }}</p>
+    <button vdButton variant="primary" (click)="create('spending')">
+      <vd-icon slot="start" name="plus" />
+      {{ t().add }}
+    </button>
+  </div>
+} @else {
+  @for (group of groups(); track group.kind) {
+    <section class="group" [attr.aria-labelledby]="'kp-group-' + group.kind">
+      <header class="head">
+        <h2 [id]="'kp-group-' + group.kind">{{ t()[group.kind] }}</h2>
+        <button
+          vdButton
+          variant="ghost"
+          size="sm"
+          iconOnly
+          [attr.aria-label]="group.kind === 'spending' ? t().addSpending : t().addSaving"
+          (click)="create(group.kind)"
+        >
+          <vd-icon name="plus" />
+        </button>
+      </header>
+      <ul class="grid" role="list">
+        @for (envelope of group.envelopes; track envelope.id) {
+          <li><kp-envelope-card [envelope]="envelope" /></li>
+        }
+      </ul>
+    </section>
+  }
+}
+
+<kp-envelope-dialog [(open)]="creating" [kind]="newKind()" />

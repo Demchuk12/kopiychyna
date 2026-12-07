@@ -1,0 +1,41 @@
+<dialog vdDialog size="sm" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ t().title }}</h2>
+  </header>
+  @if (envelopes().length === 0) {
+    <p vdDialogBody>{{ t().noEnvelopes }}</p>
+  } @else {
+    <form vdDialogBody class="form" (submit)="save($event)">
+      <vd-field [label]="t().amount(symbol())" [error]="amountError() ? t().amountInvalid : ''">
+        <input
+          vdInput
+          name="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          enterkeyhint="done"
+          required
+          autofocus
+          class="amount"
+        />
+      </vd-field>
+      <vd-field [label]="t().envelope">
+        <vd-select [(value)]="envelope" [placeholder]="t().choose" required>
+          @for (e of envelopes(); track e.id) {
+            <vd-option [value]="e.id" [label]="e.name">{{ e.name }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+      <div class="row">
+        <vd-field [label]="t().date">
+          <input vdInput type="date" name="date" [value]="today()" required />
+        </vd-field>
+        <vd-field [label]="t().note">
+          <input vdInput name="note" maxlength="200" [placeholder]="t().notePlaceholder" />
+        </vd-field>
+      </div>
+      <button vdButton type="submit" variant="primary" size="lg" [loading]="busy()">
+        {{ t().save }}
+      </button>
+    </form>
+  }
+</dialog>

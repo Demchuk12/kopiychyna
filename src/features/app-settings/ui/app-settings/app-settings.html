@@ -1,0 +1,40 @@
+<div class="setting">
+  <span class="label" id="kp-language-label">{{ t().language }}</span>
+  <vd-segmented
+    aria-labelledby="kp-language-label"
+    [value]="i18n.locale()"
+    (valueChange)="i18n.use($any($event))"
+  >
+    @for (locale of locales; track locale) {
+      <vd-segment [value]="locale">
+        <span [attr.lang]="locale">{{ t().languages[locale] }}</span>
+      </vd-segment>
+    }
+  </vd-segmented>
+</div>
+<div class="setting">
+  <span class="label" id="kp-theme-label">{{ t().theme }}</span>
+  <vd-segmented
+    aria-labelledby="kp-theme-label"
+    [value]="theme.name()"
+    (valueChange)="theme.use($any($event))"
+  >
+    @for (name of themes; track name) {
+      <vd-segment [value]="name">
+        <vd-icon [name]="name === 'dark' ? 'moon' : 'sun'" />
+        {{ t().themes[name] }}
+      </vd-segment>
+    }
+  </vd-segmented>
+</div>
+@if (install.canPrompt()) {
+  <div class="setting">
+    <p class="text">{{ t().installText }}</p>
+    <button vdButton (click)="install.install()">
+      <vd-icon slot="start" name="download" />
+      {{ t().install }}
+    </button>
+  </div>
+} @else if (install.needsManualSteps()) {
+  <p class="text">{{ t().iosSteps }}</p>
+}

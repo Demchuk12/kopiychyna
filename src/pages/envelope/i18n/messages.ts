@@ -1,0 +1,38 @@
+import { defineMessages } from '@shared/i18n';
+
+export const MESSAGES = defineMessages({
+  uk: {
+    back: 'До огляду',
+    notFound: 'Конверт не знайдено',
+    notFoundText: 'Можливо, його видалили.',
+    kinds: { spending: 'Витрати', saving: 'Відкладення' },
+    archived: 'В архіві',
+    balance: 'Залишок',
+    spentThisMonth: 'Витрачено цього місяця',
+    goal: (target: string, date: string) => (date ? `Ціль ${target} до ${date}` : `Ціль ${target}`),
+    goalLeft: (sum: string) => `Залишилось зібрати ${sum}`,
+    goalDone: 'Ціль досягнута',
+    goalProgress: 'Прогрес цілі',
+    addExpense: 'Витрата',
+    transfer: 'Перекласти',
+    edit: 'Редагувати',
+    history: 'Історія',
+  },
+  en: {
+    back: 'Back to overview',
+    notFound: 'Envelope not found',
+    notFoundText: 'It may have been deleted.',
+    kinds: { spending: 'Spending', saving: 'Savings' },
+    archived: 'Archived',
+    balance: 'Balance',
+    spentThisMonth: 'Spent this month',
+    goal: (target: string, date: string) => (date ? `Goal ${target} by ${date}` : `Goal ${target}`),
+    goalLeft: (sum: string) => `${sum} still to go`,
+    goalDone: 'Goal reached',
+    goalProgress: 'Goal progress',
+    addExpense: 'Expense',
+    transfer: 'Move money',
+    edit: 'Edit',
+    history: 'History',
+  },
+});

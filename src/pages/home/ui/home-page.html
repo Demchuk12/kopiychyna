@@ -1,0 +1,20 @@
+<header class="head">
+  <h1>{{ t().hello(membership.me()?.displayName ?? '') }}</h1>
+  <button vdButton (click)="addingIncome.set(true)">
+    <vd-icon slot="start" name="trending-up" />
+    {{ t().addIncome }}
+  </button>
+</header>
+
+<kp-overview-summary />
+
+<div class="columns">
+  <kp-tips-panel class="tips" />
+  <kp-envelope-grid class="envelopes" />
+  <section vdCard class="recent" aria-labelledby="kp-recent-title">
+    <h2 id="kp-recent-title" class="title">{{ t().recent }}</h2>
+    <kp-activity-list [entries]="recent()" />
+  </section>
+</div>
+
+<kp-income-dialog [(open)]="addingIncome" />

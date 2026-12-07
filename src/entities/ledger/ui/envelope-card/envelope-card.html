@@ -1,0 +1,23 @@
+@let e = envelope();
+<article vdCard [interactive]="true" class="card" [attr.data-negative]="e.balance < 0 || null">
+  <div class="head">
+    <kp-envelope-icon [icon]="e.icon" [hue]="e.color" />
+    <a vdCardLink class="name" [routerLink]="['/envelopes', e.id]">{{ e.name }}</a>
+  </div>
+  <p class="balance">{{ money(e.balance, e.currency) }}</p>
+  @if (e.balance < 0) {
+    <p class="note danger">{{ t().overspent }}</p>
+  } @else if (e.targetAmount && goal() !== null) {
+    <progress
+      vdProgress
+      size="sm"
+      [variant]="goal() === 1 ? 'success' : 'accent'"
+      [value]="goal()"
+      max="1"
+      [attr.aria-label]="t().goalProgress(e.name)"
+    ></progress>
+    <p class="note">{{ t().goal(money(e.targetAmount, e.currency)) }}</p>
+  } @else if (e.kind === 'saving') {
+    <p class="note">{{ t().saving }}</p>
+  }
+</article>

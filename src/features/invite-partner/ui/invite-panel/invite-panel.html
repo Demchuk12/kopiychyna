@@ -1,0 +1,23 @@
+<p class="text">{{ t().text }}</p>
+@if (code(); as c) {
+  <dl class="invite">
+    <dt>{{ t().code }}</dt>
+    <dd class="code">{{ c }}</dd>
+    <dt>{{ t().link }}</dt>
+    <dd class="link">{{ link() }}</dd>
+  </dl>
+  <div class="actions">
+    <vd-copy-button [value]="link()" [label]="t().copy" variant="primary" />
+    @if (canShare) {
+      <button vdButton (click)="share()">
+        <vd-icon slot="start" name="external-link" />
+        {{ t().share }}
+      </button>
+    }
+  </div>
+} @else {
+  <button vdButton variant="primary" [loading]="busy()" (click)="create()">
+    <vd-icon slot="start" name="users" />
+    {{ t().create }}
+  </button>
+}

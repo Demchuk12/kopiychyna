@@ -1,0 +1,84 @@
+import { expect, test } from '@playwright/test';
+import { createHousehold, envelopeCard, signUp } from './helpers';
+
+test('an overspent envelope gets a tip, and a transfer covers it', async ({ browser }) => {
+  const page = await signUp(browser, 'Ann');
+  await createHousehold(page, 'Аня');
+
+  // Spend from an empty envelope.
+  await page.getByRole('button', { name: 'Додати витрату' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Сума, ₴').fill('300');
+  await dialog.getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Транспорт' }).click();
+  await dialog.getByRole('button', { name: 'Записати' }).click();
+  await expect(envelopeCard(page, 'Транспорт')).toContainText('−300 ₴');
+
+  // A second expense right away: the form keeps today's date.
+  await page.getByRole('button', { name: 'Додати витрату' }).first().click();
+  await expect(dialog.getByLabel('Дата')).not.toHaveValue('');
+  await dialog.getByLabel('Сума, ₴').fill('50');
+  await dialog.getByRole('button', { name: 'Записати' }).click();
+  await expect(envelopeCard(page, 'Транспорт')).toContainText('−350 ₴');
+  await expect(page.locator('kp-tips-panel')).toContainText('«Транспорт» у мінусі на 350 ₴');
+
+  // Put money in, distributing by hand into one envelope.
+  await page.goto('/incomes');
+  await page.getByRole('button', { name: 'Додати дохід' }).click();
+  await page.getByRole('dialog').getByLabel('Сума').fill('1000');
+  await page.getByRole('dialog').getByLabel('Джерело').fill('Подарунок');
+  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
+  await page.locator('kp-distribute-form').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Вручну' }).click();
+  await page.getByRole('textbox', { name: 'Кафе й розваги, ₴' }).fill('1000');
+  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
+
+  // The tip now proposes the envelope with money; follow it.
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  await expect(page.locator('kp-tips-panel')).toContainText('Перекладіть із «Кафе й розваги»');
+  await page.locator('kp-tips-panel').getByRole('link', { name: 'Перекласти' }).click();
+  const transfer = page.getByRole('dialog');
+  await expect(transfer.getByLabel('Сума, ₴')).toHaveValue('350');
+  await transfer.getByRole('button', { name: 'Перекласти' }).click();
+  await expect(page.getByText('Гроші перекладено')).toBeVisible();
+
+  await page.getByRole('link', { name: 'До огляду' }).click();
+  await expect(envelopeCard(page, 'Транспорт')).toContainText('0 ₴');
+  await expect(envelopeCard(page, 'Кафе й розваги')).toContainText('650 ₴');
+});
+
+test('dollars go into a dollar envelope at the rate actually paid', async ({ browser }) => {
+  const page = await signUp(browser, 'Ann');
+  await createHousehold(page, 'Аня');
+
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Новий конверт' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Назва').fill('Долари');
+  await dialog.getByRole('radio', { name: 'Відкладення' }).click();
+  await dialog.getByRole('combobox').click();
+  await page.getByRole('option', { name: 'USD' }).click();
+  await dialog.getByRole('button', { name: 'Зберегти' }).click();
+  await expect(page.locator('.list').first()).toContainText('Долари');
+
+  await page.goto('/incomes');
+  await page.getByRole('button', { name: 'Додати дохід' }).click();
+  await page.getByRole('dialog').getByLabel('Сума').fill('8200');
+  await page.getByRole('dialog').getByLabel('Джерело').fill('Премія');
+  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
+  await page.locator('kp-distribute-form').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Вручну' }).click();
+  await page.getByRole('textbox', { name: 'Долари, ₴' }).fill('8200');
+  // NBU rate 40 suggests 205 $; the bank actually gave 200 $.
+  const received = page.getByRole('textbox', { name: 'Долари отримає, $' });
+  await expect(received).toHaveValue('205');
+  await received.fill('200');
+  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  await expect(envelopeCard(page, 'Долари')).toContainText('200 $');
+});

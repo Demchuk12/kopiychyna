@@ -1,0 +1,40 @@
+@import '@vadem/ui/styles.css';
+
+/* The app's identity: warm copper, a coin's colour, which also tints Vadem's neutrals. */
+:root {
+  --vd-hue-accent: 55;
+  --vd-chroma-accent: 0.12;
+}
+
+html {
+  /* No double-tap zoom while entering sums; pinch zoom stays. */
+  touch-action: manipulation;
+  background-color: var(--vd-color-bg);
+}
+
+body {
+  margin: 0;
+}
+
+/* Sums line up in columns everywhere. */
+.kp-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kp-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

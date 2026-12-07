@@ -1,0 +1,156 @@
+<h1 class="title">{{ t().title }}</h1>
+
+<section vdCard class="section" aria-labelledby="kp-household">
+  <h2 id="kp-household">{{ t().household }}</h2>
+  <form class="profile" (submit)="saveProfile($event)">
+    <vd-field
+      [label]="t().householdName"
+      [hint]="t().baseCurrency(membership.household()?.baseCurrency ?? '')"
+    >
+      <input
+        vdInput
+        name="householdName"
+        maxlength="60"
+        required
+        [value]="membership.household()?.name ?? ''"
+      />
+    </vd-field>
+    <vd-field [label]="t().yourName">
+      <input
+        vdInput
+        name="displayName"
+        maxlength="40"
+        required
+        [value]="membership.me()?.displayName ?? ''"
+      />
+    </vd-field>
+    <button vdButton type="submit" [loading]="busy()">{{ t().save }}</button>
+  </form>
+
+  <h3>{{ t().members }}</h3>
+  <ul class="members" role="list">
+    @for (member of membership.members(); track member.userId) {
+      <li>
+        <vd-icon name="user" />
+        <span>{{ member.displayName }}</span>
+        @if (member.role === 'owner') {
+          <span vdBadge variant="accent">{{ t().owner }}</span>
+        }
+        @if (member.userId === userId()) {
+          <span vdBadge variant="neutral">{{ t().you }}</span>
+        }
+      </li>
+    }
+  </ul>
+
+  <h3>{{ t().invite }}</h3>
+  <kp-invite-panel />
+</section>
+
+<section vdCard class="section" aria-labelledby="kp-envelopes">
+  <header class="section-head">
+    <h2 id="kp-envelopes">{{ t().envelopes }}</h2>
+    <button vdButton size="sm" (click)="editEnvelope(null)">
+      <vd-icon slot="start" name="plus" />
+      {{ t().addEnvelope }}
+    </button>
+  </header>
+  <ul class="list" role="list">
+    @for (e of envelopes(); track e.id; let i = $index, last = $last, first = $first) {
+      <li class="item" [class.archived]="e.archived">
+        <kp-envelope-icon [icon]="e.icon" [hue]="e.color" size="sm" />
+        <span class="name">{{ e.name }}</span>
+        <span class="tags">
+          <span vdBadge variant="neutral">{{ t().kinds[e.kind] }} · {{ e.currency }}</span>
+          @if (e.archived) {
+            <span vdBadge variant="warning">{{ t().archived }}</span>
+          }
+        </span>
+        <span class="buttons">
+          <button
+            vdButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            [disabled]="first"
+            [attr.aria-label]="t().up(e.name)"
+            (click)="move(i, -1)"
+          >
+            <vd-icon name="chevron-up" />
+          </button>
+          <button
+            vdButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            [disabled]="last"
+            [attr.aria-label]="t().down(e.name)"
+            (click)="move(i, 1)"
+          >
+            <vd-icon name="chevron-down" />
+          </button>
+          <button
+            vdButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            [attr.aria-label]="t().edit(e.name)"
+            (click)="editEnvelope(e)"
+          >
+            <vd-icon name="pencil" />
+          </button>
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section vdCard class="section" aria-labelledby="kp-templates">
+  <header class="section-head">
+    <h2 id="kp-templates">{{ t().templates }}</h2>
+    <button vdButton size="sm" (click)="editTemplate(null)">
+      <vd-icon slot="start" name="plus" />
+      {{ t().addTemplate }}
+    </button>
+  </header>
+  <p class="muted">{{ t().templatesText }}</p>
+  @if (templates().length === 0) {
+    <p class="muted">{{ t().noTemplates }}</p>
+  } @else {
+    <ul class="list" role="list">
+      @for (template of templates(); track template.id) {
+        <li class="item">
+          <vd-icon name="file" />
+          <span class="name">{{ template.name }}</span>
+          <span class="tags"
+            ><span vdBadge variant="neutral">{{ t().lines(template.items.length) }}</span></span
+          >
+          <span class="buttons">
+            <button
+              vdButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              [attr.aria-label]="t().edit(template.name)"
+              (click)="editTemplate(template)"
+            >
+              <vd-icon name="pencil" />
+            </button>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section vdCard class="section" aria-labelledby="kp-device">
+  <h2 id="kp-device">{{ t().device }}</h2>
+  <kp-app-settings />
+  <button vdButton variant="danger" class="sign-out" (click)="signOut()">
+    <vd-icon slot="start" name="log-out" />
+    {{ t().signOut }}
+  </button>
+</section>
+
+<kp-envelope-dialog [(open)]="envelopeOpen" [envelope]="editingEnvelope()" />
+<kp-template-dialog [(open)]="templateOpen" [template]="editingTemplate()" />

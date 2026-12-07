@@ -1,0 +1,59 @@
+.page {
+  display: grid;
+  justify-items: center;
+  gap: var(--vd-space-6);
+  box-sizing: border-box;
+  min-block-size: 100dvh;
+  padding: var(--vd-space-8) var(--vd-space-4);
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: var(--vd-space-2);
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    font-size: var(--vd-text-2xl);
+  }
+
+  p {
+    margin: 0;
+    color: var(--vd-color-text-muted);
+  }
+}
+
+.cards {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--vd-space-4);
+  inline-size: min(100%, 28rem);
+
+  /* An invite link puts joining first; otherwise creating comes first. */
+  &.invited {
+    flex-direction: column;
+  }
+}
+
+.card {
+  display: grid;
+  gap: var(--vd-space-3);
+
+  h2 {
+    margin: 0;
+    font-size: var(--vd-text-lg);
+  }
+}
+
+.text {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+.or {
+  margin: 0;
+  color: var(--vd-color-text-subtle);
+  text-align: center;
+}

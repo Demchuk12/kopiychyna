@@ -1,0 +1,6 @@
+.angular
+.claude
+dist
+playwright-report
+supabase
+test-results

@@ -1,0 +1,25 @@
+.panel {
+  display: grid;
+  gap: var(--vd-space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--vd-text-lg);
+}
+
+.list {
+  display: grid;
+  gap: var(--vd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.text {
+  margin: 0 0 var(--vd-space-2);
+}
+
+.text:last-child {
+  margin: 0;
+}

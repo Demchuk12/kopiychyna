@@ -1,0 +1,29 @@
+<form class="form" (submit)="create($event)">
+  <vd-field [label]="t().create.name">
+    <input vdInput name="name" maxlength="60" required [value]="t().create.defaultName" />
+  </vd-field>
+  <vd-field [label]="t().create.yourName">
+    <input
+      vdInput
+      name="displayName"
+      maxlength="40"
+      required
+      autocomplete="given-name"
+      [value]="suggestedName"
+    />
+  </vd-field>
+  <vd-field [label]="t().create.currency">
+    <vd-select [(value)]="currency" required>
+      @for (code of currencies; track code) {
+        <vd-option [value]="code" [label]="code">{{ code }}</vd-option>
+      }
+    </vd-select>
+  </vd-field>
+  <label class="check">
+    <input vdCheckbox type="checkbox" name="starter" checked />
+    <span>{{ t().create.starter }}</span>
+  </label>
+  <button vdButton type="submit" variant="primary" [loading]="busy()">
+    {{ t().create.submit }}
+  </button>
+</form>
