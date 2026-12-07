@@ -29,18 +29,64 @@ npm run e2e           # двоє людей в одному бюджеті, гр
 
 ## Розгортання (безкоштовні тарифи)
 
-1. **Supabase**: створіть проєкт, застосуйте міграції: `npx supabase link --project-ref <ref>` і
-   `npx supabase db push`.
-2. **Google OAuth**: у Google Cloud Console створіть OAuth Client (Web). Authorized redirect URI:
-   `https://<ref>.supabase.co/auth/v1/callback`. У Supabase → Authentication → Providers → Google
-   вставте Client ID і Secret.
-3. У Supabase → Authentication → URL Configuration: Site URL — адреса на Vercel, у Redirect URLs
-   додайте `https://<ваш-домен>/**`. Вимкніть реєстрацію через email (лишається тільки Google).
-4. Впишіть URL проєкту і publishable key у `src/environments/environment.prod.ts`.
-5. **Vercel**: імпортуйте репозиторій; `vercel.json` уже налаштовує збірку і SPA-маршрути.
+### Що вже працює
+
+| | |
+|---|---|
+| Застосунок | https://kopiychyna.vercel.app (Vercel, команда «demchuk12's projects», проєкт `kopiychyna`) |
+| База й вхід | Supabase, проєкт `mwwwrxemcfiypcqbqkxi` (eu-central-1) |
+| Вхід | Google OAuth, клієнт у Google Cloud-проєкті «Kopuychuna» |
+
+### Як викладати зміни
+
+- **Код**: пуш у `main` — Vercel сам збирає й публікує. Пуш в іншу гілку дає preview-адресу.
+- **Схема бази**: Vercel міграцій не застосовує. Нову міграцію спершу перевірте локально
+  (`npm run db:reset`, `npm run db:test`), потім застосуйте до хмарного проєкту, **до** пушу коду,
+  який на неї спирається:
+
+  ```sh
+  npx supabase login
+  npx supabase link --project-ref mwwwrxemcfiypcqbqkxi
+  npx supabase db push
+  ```
+
+  Перші дві міграції застосовано через Supabase MCP, тож у хмарі вони записані з іншими версіями.
+  Перед першим `db push` вирівняйте історію (один раз):
+
+  ```sh
+  npx supabase migration repair --status reverted 20261207114644 20261207114757
+  npx supabase migration repair --status applied 20261207000000 20261207000100
+  npx supabase migration list   # локальні й хмарні версії мають збігтися
+  ```
+
+### Друга людина
+
+Поки OAuth-застосунок у Google у статусі «Testing», увійти можуть лише люди зі списку
+Google Cloud → Google Auth Platform → Audience → **Test users**. Додайте туди пошту партнера, потім
+надішліть код запрошення з Налаштувань.
+
+### З нуля (новий проєкт)
+
+1. **Supabase**: створіть проєкт і застосуйте міграції (`link` + `db push`, як вище).
+2. **Google Cloud** → Google Auth Platform:
+   - налаштуйте екран згоди (Branding): назва, пошта підтримки, аудиторія **External**;
+   - у Audience → Test users додайте обох людей;
+   - Clients → Create client → **Web application**:
+     - Authorized JavaScript origins: `https://<домен-vercel>`
+     - Authorized redirect URIs: `https://<ref>.supabase.co/auth/v1/callback`
+   - скопіюйте Client ID і Secret одразу: secret більше не покажуть.
+3. **Supabase** → Authentication:
+   - Sign In / Providers → Google: увімкніть, вставте Client ID і Secret;
+   - URL Configuration: Site URL `https://<домен-vercel>`, Redirect URLs `https://<домен-vercel>/**`.
+     Без цього після входу Google поверне на localhost.
+4. Впишіть URL проєкту і publishable key у `src/environments/environment.prod.ts` (ключ публічний,
+   його можна комітити; доступ обмежує RLS).
+5. **Vercel**: New Project → імпорт репозиторію. Якщо репо не видно, дайте GitHub-застосунку
+   Vercel доступ до нього (GitHub → Settings → Applications → Vercel → Repository access).
+   `vercel.json` уже задає збірку, теку `dist/kopiychyna/browser` і SPA-маршрути.
 
 Безкоштовний проєкт Supabase засинає після тижня без запитів; при щоденному використанні цього не
-станеться.
+станеться. Розбудити: Supabase dashboard → Restore project.
 
 ## Документи
 
