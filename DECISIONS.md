@@ -110,4 +110,4 @@ writes. The app shows each proposal as a card and saves it through the ledger on
 "Confirm", so every database rule still applies and the entry names its real author. The function
 is stateless: the client sends the conversation back each time (trimmed), and notes on what was
 confirmed or dismissed ride along with the next message. Budget data goes to Google; the chat
-says so. `GEMINI_BASE_URL` exists only to point the SDK at a fake server in tests.
+says so. The prompt keeps it to money: the budget and personal finance (budgeting, saving, debts, how to set up envelopes); other topics get a short polite refusal. This is an instruction, not a hard filter. `GEMINI_BASE_URL` exists only to point the SDK at a fake server in tests.
