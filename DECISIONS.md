@@ -130,3 +130,16 @@ or "Свій період" with Vadem's date range picker. The arrows step a pre
 and the rings count the period; the trend stays monthly, covering the period's months and at
 least the last six. Report functions take a `Period` (`{ from, to }`, both included); the
 overview passes the current month.
+
+## D17 — Recurring payments remind; a person records them
+
+A recurring payment (rent, a subscription, a salary) is a schedule, not an entry: weekly, monthly
+or yearly from its start date, with the next unsettled occurrence in `next_due`. On the due day,
+and three days before, the overview shows it with "Записати" and "Пропустити". Nothing is
+written on its own: the sum is often different this time (utilities), and an entry that appears
+by itself in a shared budget surprises the other person. Recording goes through
+`record_recurring`, which locks the row and checks that the occurrence is still the one due, so
+two people cannot record it twice; it writes an ordinary expense or income under the caller's
+name, and an income then goes on to distribution like any other. A monthly payment on the 31st
+falls on the last day of shorter months and returns to the 31st; changing the date or the
+frequency starts the schedule over from the new date. Deleting a payment keeps what it recorded.

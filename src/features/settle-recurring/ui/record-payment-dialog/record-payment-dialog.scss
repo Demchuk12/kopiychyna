@@ -1,0 +1,9 @@
+.form {
+  display: grid;
+  gap: var(--vd-space-4);
+}
+
+.amount {
+  font-size: var(--vd-text-2xl);
+  font-variant-numeric: tabular-nums;
+}

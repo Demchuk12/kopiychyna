@@ -1,0 +1,39 @@
+@let p = payment();
+<dialog vdDialog size="sm" [(open)]="open">
+  <header vdDialogHeader>
+    <h2 vdDialogTitle>{{ t().title(p?.name ?? '') }}</h2>
+  </header>
+  <form vdDialogBody class="form" (submit)="save($event)">
+    <vd-field
+      [label]="t().amount + ', ' + symbol()"
+      [error]="amountError() ? t().amountInvalid : ''"
+    >
+      <input
+        vdInput
+        name="amount"
+        inputmode="decimal"
+        autocomplete="off"
+        required
+        autofocus
+        class="amount"
+        [value]="amountText()"
+      />
+    </vd-field>
+    <vd-field [label]="t().date">
+      <vd-date-picker [(value)]="date" [locale]="localeTag()" required />
+    </vd-field>
+    @if (accounts().length > 0) {
+      <vd-field [label]="t().account">
+        <vd-select [(value)]="account" required>
+          <vd-option [value]="noAccount" [label]="t().noAccount">{{ t().noAccount }}</vd-option>
+          @for (a of accounts(); track a.id) {
+            <vd-option [value]="a.id" [label]="a.name">{{ a.name }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    }
+    <button vdButton type="submit" variant="primary" size="lg" [loading]="busy()">
+      {{ p?.kind === 'income' ? t().distribute : t().record }}
+    </button>
+  </form>
+</dialog>

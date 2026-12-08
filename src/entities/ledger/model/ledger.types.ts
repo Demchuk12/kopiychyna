@@ -117,6 +117,31 @@ export interface AccountTransfer {
   createdAt: string;
 }
 
+export type RecurringKind = 'expense' | 'income';
+export type Frequency = 'weekly' | 'monthly' | 'yearly';
+
+/** A payment that repeats: the app reminds on its due day and records it when confirmed. */
+export interface RecurringPayment {
+  id: string;
+  kind: RecurringKind;
+  /** The expense's note or the income's source. */
+  name: string;
+  /** The usual sum, minor units of `currency`. */
+  amount: number;
+  currency: string;
+  /** Expenses only. */
+  envelopeId: string | null;
+  accountId: string | null;
+  frequency: Frequency;
+  /** The schedule's first date: its weekday or day of month repeats. */
+  startsOn: string;
+  /** The next occurrence not yet recorded or skipped. */
+  nextDue: string;
+  archived: boolean;
+}
+
+export type RecurringDraft = Omit<RecurringPayment, 'nextDue' | 'archived'>;
+
 export type AccountDraft = Omit<Account, 'archived' | 'sort'> & { sort?: number };
 
 export type EnvelopeDraft = Omit<Envelope, 'archived' | 'sort'> & { sort?: number };

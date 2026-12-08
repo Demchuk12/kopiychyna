@@ -11,6 +11,7 @@ import { VD_CARD } from '@vadem/ui/card';
 import { VdIcon } from '@vadem/ui/icon';
 import { AccountsOverview } from '@widgets/accounts-overview';
 import { ActivityList } from '@widgets/activity-list';
+import { DuePaymentsCard } from '@widgets/due-payments';
 import { EnvelopeGrid } from '@widgets/envelope-grid';
 import { MonthBreakdown } from '@widgets/month-breakdown';
 import { MonthPlanCard } from '@widgets/month-plan';
@@ -31,6 +32,7 @@ const RECENT = 8;
     VdIcon,
     AccountsOverview,
     ActivityList,
+    DuePaymentsCard,
     EnvelopeGrid,
     MonthBreakdown,
     MonthPlanCard,

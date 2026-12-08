@@ -3,6 +3,7 @@ export { envelopeHistory, recentActivity, type ActivityEntry } from './lib/activ
 export { percentTotal, planDistribution } from './lib/distribution';
 export { readLastAccount, writeLastAccount } from './lib/last-account';
 export { periodPlan, type PeriodPlan, type PlanRow } from './lib/plan';
+export { duePayments, DUE_SOON_DAYS, type DuePayment, type DueStatus } from './lib/recurring';
 export {
   incomeBySource,
   monthlyTotals,
@@ -29,7 +30,11 @@ export type {
   EnvelopeWithBalance,
   Expense,
   Income,
+  Frequency,
   LedgerStatus,
+  RecurringDraft,
+  RecurringKind,
+  RecurringPayment,
   Template,
   TemplateItem,
 } from './model/ledger.types';

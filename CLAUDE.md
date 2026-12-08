@@ -25,16 +25,16 @@ from layers below it, and from a slice only through its `index.ts`.
 ```
 src/app/        bootstrap, routes, guards, main layout (sidebar / phone tab bar + "+" button)
 src/pages/      login, welcome (create or join, also /join/:code), home, envelope, incomes,
-                distribute, accounts, assistant, reports, settings
+                distribute, accounts, recurring, assistant, reports, settings
 src/widgets/    overview-summary, envelope-grid, tips-panel, activity-list, month-breakdown, month-plan,
-                accounts-overview
+                accounts-overview, due-payments
 src/features/   sign-in, set-up-household, add-expense, add-income, distribute-income,
                 transfer-money, edit-envelope, edit-template, invite-partner, delete-entry,
                 app-settings, install-app, edit-account, transfer-between-accounts,
-                ask-assistant
+                ask-assistant, edit-recurring, settle-recurring
 src/entities/   session (auth + household membership), ledger (envelopes, incomes, allocations,
-                expenses, templates, accounts, account transfers; live store; pure libs:
-                distribution, tips, reports, plan, activity)
+                expenses, templates, accounts, account transfers, recurring payments; live
+                store; pure libs: distribution, tips, reports, plan, activity, recurring)
 src/shared/     api (Supabase client, errors, NBU rates), i18n (texts, numbers, money), lib
 supabase/       migrations, pgTAP tests, functions/assistant (Gemini, Deno)
 e2e/            Playwright: two people in one budget, money flows, assistant (mocked), axe

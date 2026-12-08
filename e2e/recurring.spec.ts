@@ -1,0 +1,87 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { createHousehold, envelopeCard, signUp } from './helpers';
+
+test('a recurring payment is announced on its day and recorded only when confirmed', async ({
+  browser,
+}) => {
+  const page = await signUp(browser, 'Recurring');
+  await createHousehold(page, 'Аня');
+  const due = page.locator('kp-due-payments');
+  await expect(due.getByRole('heading')).toHaveCount(0);
+
+  // A monthly bill, first due today.
+  await page.getByRole('link', { name: 'Регулярні' }).first().click();
+  await expect(page.getByText('Регулярних платежів ще немає')).toBeVisible();
+  await page.getByRole('button', { name: 'Додати платіж' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Назва').fill('Інтернет');
+  await dialog.getByLabel('Звична сума, ₴').fill('300');
+  await dialog.getByRole('combobox', { name: 'З конверта' }).click();
+  await page.getByRole('option', { name: /Комуналка/ }).click();
+  await dialog.getByRole('button', { name: 'Зберегти' }).click();
+  await expect(dialog).toBeHidden();
+  const item = page.getByRole('listitem').filter({ hasText: 'Інтернет' });
+  await expect(item).toContainText(/Комуналка · щомісяця/);
+  await expect(item).toContainText(/300\s₴/);
+
+  // And a salary.
+  await page.getByRole('button', { name: 'Додати платіж' }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Що це' }).click();
+  await page.getByRole('option', { name: 'Дохід' }).click();
+  await dialog.getByLabel('Назва').fill('Зарплата');
+  await dialog.getByLabel('Звична сума, ₴').fill('40 000');
+  await dialog.getByRole('button', { name: 'Зберегти' }).click();
+  await expect(dialog).toBeHidden();
+
+  // Nothing is recorded until someone confirms: the overview only reminds.
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  await expect(due).toContainText(/Інтернет\s*Комуналка · сьогодні/);
+  await expect(envelopeCard(page, 'Комуналка')).toContainText('0 ₴');
+  const { violations } = await new AxeBuilder({ page }).include('kp-due-payments').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+
+  // This month's bill came out higher.
+  await due.getByRole('button', { name: 'Записати «Інтернет»' }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Сума цього разу, ₴').fill('315');
+  await dialog.getByRole('button', { name: 'Записати', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(envelopeCard(page, 'Комуналка')).toContainText('−315 ₴');
+  await expect(due.getByRole('listitem').filter({ hasText: 'Інтернет' })).toHaveCount(0);
+
+  // A recorded salary goes on to distribution.
+  await due.getByRole('button', { name: 'Записати «Зарплата»' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Записати й розподілити' }).click();
+  await expect(page).toHaveURL(/\/incomes\//);
+  await expect(page.getByRole('button', { name: 'Зберегти розподіл' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  await expect(due.getByRole('heading')).toHaveCount(0);
+});
+
+test('a payment can be skipped this time', async ({ browser }) => {
+  const page = await signUp(browser, 'Skip');
+  await createHousehold(page, 'Аня');
+  await page.goto('/recurring');
+  await page.getByRole('button', { name: 'Додати платіж' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Назва').fill('Спортзал');
+  await dialog.getByLabel('Звична сума, ₴').fill('900');
+  await dialog.getByRole('combobox', { name: 'Як часто' }).click();
+  await page.getByRole('option', { name: 'Щотижня' }).click();
+  await dialog.getByRole('button', { name: 'Зберегти' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  const due = page.locator('kp-due-payments');
+  await due.getByRole('button', { name: 'Пропустити' }).click();
+  await expect(page.getByText('«Спортзал» цього разу пропущено.')).toBeVisible();
+  await expect(due.getByRole('heading')).toHaveCount(0);
+
+  await page.goto('/recurring');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Спортзал' })).toContainText(
+    'щотижня · наступний',
+  );
+});

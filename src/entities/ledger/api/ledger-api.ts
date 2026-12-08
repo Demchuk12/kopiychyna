@@ -10,6 +10,8 @@ import type {
   EnvelopeDraft,
   Expense,
   Income,
+  RecurringDraft,
+  RecurringPayment,
   Template,
   TemplateItem,
 } from '../model/ledger.types';
@@ -86,6 +88,20 @@ interface AccountTransferRow {
   note: string | null;
   created_by: string | null;
   created_at: string;
+}
+
+interface RecurringRow {
+  id: string;
+  kind: RecurringPayment['kind'];
+  name: string;
+  amount: number;
+  currency: string;
+  envelope_id: string | null;
+  account_id: string | null;
+  frequency: RecurringPayment['frequency'];
+  starts_on: string;
+  next_due: string;
+  archived_at: string | null;
 }
 
 interface TemplateRow {
@@ -173,6 +189,20 @@ const accountTransferOf = (row: AccountTransferRow): AccountTransfer => ({
   createdAt: row.created_at,
 });
 
+const recurringOf = (row: RecurringRow): RecurringPayment => ({
+  id: row.id,
+  kind: row.kind,
+  name: row.name,
+  amount: Number(row.amount),
+  currency: row.currency,
+  envelopeId: row.envelope_id,
+  accountId: row.account_id,
+  frequency: row.frequency,
+  startsOn: row.starts_on,
+  nextDue: row.next_due,
+  archived: row.archived_at !== null,
+});
+
 const templateOf = (row: TemplateRow): Template => ({
   id: row.id,
   name: row.name,
@@ -196,6 +226,7 @@ export interface LedgerSnapshot {
   accounts: Account[];
   accountBalances: Map<string, number>;
   accountTransfers: AccountTransfer[];
+  recurring: RecurringPayment[];
 }
 
 /** Reads and writes the household's books. RLS scopes every query to the caller's household. */
@@ -216,6 +247,7 @@ export class LedgerApi {
       accounts,
       accountBalances,
       accountTransfers,
+      recurring,
     ] = await Promise.all([
       db.from('envelopes').select('*').order('sort').order('created_at'),
       db.from('envelope_balances').select('envelope_id, balance'),
@@ -245,6 +277,7 @@ export class LedgerApi {
         .gte('transferred_on', since)
         .order('transferred_on', { ascending: false })
         .order('created_at', { ascending: false }),
+      db.from('recurring_payments').select('*').order('next_due').order('created_at'),
     ]);
 
     const incomeRows = unwrap<IncomeRow[]>(incomes);
@@ -280,6 +313,7 @@ export class LedgerApi {
         ]),
       ),
       accountTransfers: unwrap<AccountTransferRow[]>(accountTransfers).map(accountTransferOf),
+      recurring: unwrap<RecurringRow[]>(recurring).map(recurringOf),
     };
   }
 
@@ -508,5 +542,49 @@ export class LedgerApi {
 
   async deleteAccountTransfer(id: string): Promise<void> {
     check(await this.supabase.from('account_transfers').delete().eq('id', id));
+  }
+
+  /** The schedule's dates are left to the database: a new schedule starts over at `startsOn`. */
+  async saveRecurring(householdId: string, draft: RecurringDraft): Promise<void> {
+    check(
+      await this.supabase.from('recurring_payments').upsert({
+        id: draft.id,
+        household_id: householdId,
+        kind: draft.kind,
+        name: draft.name,
+        amount: draft.amount,
+        currency: draft.currency,
+        envelope_id: draft.kind === 'expense' ? draft.envelopeId : null,
+        account_id: draft.accountId,
+        frequency: draft.frequency,
+        starts_on: draft.startsOn,
+      }),
+    );
+  }
+
+  async deleteRecurring(id: string): Promise<void> {
+    check(await this.supabase.from('recurring_payments').delete().eq('id', id));
+  }
+
+  /** Records the occurrence due on `due` as an entry with id `entryId`; fails if already settled. */
+  async recordRecurring(
+    id: string,
+    due: string,
+    entry: { id: string; amount: number; on: string; accountId: string | null },
+  ): Promise<void> {
+    check(
+      await this.supabase.rpc('record_recurring', {
+        p_id: id,
+        p_due: due,
+        p_entry_id: entry.id,
+        p_amount: entry.amount,
+        p_on: entry.on,
+        p_account_id: entry.accountId,
+      }),
+    );
+  }
+
+  async skipRecurring(id: string, due: string): Promise<void> {
+    check(await this.supabase.rpc('skip_recurring', { p_id: id, p_due: due }));
   }
 }

@@ -15,6 +15,7 @@ import type {
   Expense,
   Income,
   LedgerStatus,
+  RecurringDraft,
   Template,
 } from './ledger.types';
 
@@ -28,6 +29,7 @@ const FOLLOWED = [
   'template_items',
   'accounts',
   'account_transfers',
+  'recurring_payments',
 ] as const;
 
 const EMPTY: LedgerSnapshot = {
@@ -41,6 +43,7 @@ const EMPTY: LedgerSnapshot = {
   accounts: [],
   accountBalances: new Map(),
   accountTransfers: [],
+  recurring: [],
 };
 
 /**
@@ -81,6 +84,7 @@ export class Ledger {
   });
   readonly activeAccounts = computed(() => this.accounts().filter((a) => !a.archived));
   readonly accountTransfers = computed(() => this.snapshot().accountTransfers);
+  readonly recurring = computed(() => this.snapshot().recurring);
 
   /** What is left of each income still being distributed. */
   readonly remaining = computed(() => this.snapshot().remaining);
@@ -263,5 +267,25 @@ export class Ledger {
 
   deleteAccountTransfer(id: string): Promise<void> {
     return this.write(() => this.api.deleteAccountTransfer(id));
+  }
+
+  saveRecurring(draft: RecurringDraft): Promise<void> {
+    return this.write(({ householdId }) => this.api.saveRecurring(householdId, draft));
+  }
+
+  deleteRecurring(id: string): Promise<void> {
+    return this.write(() => this.api.deleteRecurring(id));
+  }
+
+  recordRecurring(
+    id: string,
+    due: string,
+    entry: { id: string; amount: number; on: string; accountId: string | null },
+  ): Promise<void> {
+    return this.write(() => this.api.recordRecurring(id, due, entry));
+  }
+
+  skipRecurring(id: string, due: string): Promise<void> {
+    return this.write(() => this.api.skipRecurring(id, due));
   }
 }

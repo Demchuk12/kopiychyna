@@ -1,6 +1,10 @@
 <header class="head">
   <h1>{{ t().hello(membership.me()?.displayName ?? '') }}</h1>
   <div class="actions">
+    <a vdButton variant="ghost" routerLink="/recurring">
+      <vd-icon slot="start" name="refresh-cw" />
+      {{ t().recurring }}
+    </a>
     <a vdButton variant="ghost" routerLink="/assistant">
       <vd-icon slot="start" name="star" />
       {{ t().assistant }}
@@ -15,6 +19,8 @@
 <kp-install-card dismissible />
 
 <kp-overview-summary />
+
+<kp-due-payments />
 
 <div class="columns">
   <kp-tips-panel class="tips" />

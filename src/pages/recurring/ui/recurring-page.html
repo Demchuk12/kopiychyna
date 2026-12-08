@@ -1,0 +1,41 @@
+<header class="head">
+  <h1>{{ t().title }}</h1>
+  <button vdButton variant="primary" (click)="add()">
+    <vd-icon slot="start" name="plus" />
+    {{ t().add }}
+  </button>
+</header>
+
+@if (payments().length === 0) {
+  <div vdEmptyState icon="refresh-cw">
+    <p vdEmptyStateTitle>{{ t().empty }}</p>
+    <p vdEmptyStateDescription>{{ t().emptyText }}</p>
+  </div>
+} @else {
+  <ul class="list" role="list">
+    @for (p of payments(); track p.id) {
+      <li vdCard class="item">
+        <span class="name">{{ p.name }}</span>
+        <span class="meta">
+          {{ where(p) }} · {{ t().frequencies[p.frequency] }} · {{ next(p) }}
+        </span>
+        <span class="amount kp-money" [class.income]="p.kind === 'income'">
+          {{ money(p.amount, p.currency) }}
+        </span>
+        <button
+          vdButton
+          variant="ghost"
+          size="sm"
+          iconOnly
+          class="edit"
+          [attr.aria-label]="t().edit(p.name)"
+          (click)="edit(p)"
+        >
+          <vd-icon name="pencil" />
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<kp-recurring-dialog [payment]="chosen()" [(open)]="editing" />

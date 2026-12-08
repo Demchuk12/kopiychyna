@@ -1,0 +1,36 @@
+@if (due().length > 0) {
+  <section vdCard class="card" aria-labelledby="kp-due-title">
+    <header class="head">
+      <h2 id="kp-due-title" class="title">{{ t().title }}</h2>
+      <a vdButton variant="ghost" size="sm" routerLink="/recurring">{{ t().all }}</a>
+    </header>
+    <ul class="list" role="list">
+      @for (item of due(); track item.payment.id) {
+        @let p = item.payment;
+        <li class="item" [class.overdue]="item.status === 'overdue'">
+          <span class="name">{{ p.name }}</span>
+          <span class="meta"
+            >{{ where(p) }} · <span class="when">{{ when(item) }}</span></span
+          >
+          <span class="amount kp-money" [class.income]="p.kind === 'income'">
+            {{ money(p.amount, p.currency) }}
+          </span>
+          <span class="buttons">
+            <button
+              vdButton
+              size="sm"
+              variant="secondary"
+              [attr.aria-label]="t().recordLabel(p.name)"
+              (click)="record(p)"
+            >
+              {{ t().record }}
+            </button>
+            <kp-skip-payment-button [payment]="p" />
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<kp-record-payment-dialog [payment]="chosen()" [(open)]="recording" />
