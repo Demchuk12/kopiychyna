@@ -111,3 +111,13 @@ writes. The app shows each proposal as a card and saves it through the ledger on
 is stateless: the client sends the conversation back each time (trimmed), and notes on what was
 confirmed or dismissed ride along with the next message. Budget data goes to Google; the chat
 says so. The prompt keeps it to money: the budget and personal finance (budgeting, saving, debts, how to set up envelopes); other topics get a short polite refusal. This is an instruction, not a hard filter. `GEMINI_BASE_URL` exists only to point the SDK at a fake server in tests.
+
+## D15 — The month plan is how the month's income was distributed
+
+"План місяця" compares plan and fact without a separate plan to keep up: the plan is what the
+incomes received that month gave each envelope, and the fact is what each envelope spent in the
+month, both converted into the base currency. Shares are of the whole plan, so "plan 25%" and
+"spent 30%" read side by side; a bar shows each envelope against its own part. Transfers between
+envelopes are not plan. Savings envelopes read "put aside" unless money was spent from them, and
+spending from envelopes nothing was planned for shows as "outside the plan". Full on Reports,
+the largest four parts on the overview.

@@ -1,0 +1,44 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { createHousehold, signUp } from './helpers';
+
+test('the month plan shows how income was split and what was spent of it', async ({ browser }) => {
+  const page = await signUp(browser, 'Plan');
+  await createHousehold(page, 'Аня');
+
+  const plan = page.locator('kp-month-plan');
+  await expect(plan).toContainText('Цього місяця дохід ще не розподілено');
+
+  // The starter template gives groceries 25%.
+  await page.getByRole('button', { name: 'Додати дохід' }).click();
+  const income = page.getByRole('dialog');
+  await income.getByLabel('Сума').fill('40 000');
+  await income.getByLabel('Джерело').fill('Зарплата');
+  await income.getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
+
+  for (const [sum, envelope] of [
+    ['12000', 'Продукти'],
+    ['300', 'Транспорт'],
+  ]) {
+    await page.getByRole('button', { name: 'Додати витрату' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Сума, ₴').fill(sum);
+    await dialog.getByRole('combobox').click();
+    await page.getByRole('option', { name: envelope }).click();
+    await dialog.getByRole('button', { name: 'Записати' }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  await page.getByRole('link', { name: 'Звіти' }).first().click();
+  await expect(plan).toContainText(/Розподілено\s*40\s000\s₴\s*100% доходу/);
+  await expect(plan).toContainText(/Витрачено\s*12\s300\s₴\s*31% плану/);
+  const groceries = plan.getByRole('listitem').filter({ hasText: 'Продукти' });
+  await expect(groceries).toContainText(/план 25% · 10\s000\s₴/);
+  await expect(groceries).toContainText(/витрачено 12\s000\s₴ · 30%/);
+  await expect(groceries).toContainText(/понад план на 2\s000\s₴/);
+
+  const { violations } = await new AxeBuilder({ page }).include('kp-month-plan').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});

@@ -10,13 +10,14 @@ import { VdBarChart } from '@vadem/ui/chart';
 import { VdIcon } from '@vadem/ui/icon';
 import { VdStat } from '@vadem/ui/stat';
 import { MonthBreakdown } from '@widgets/month-breakdown';
+import { MonthPlanCard } from '@widgets/month-plan';
 import { MESSAGES } from '../i18n/messages';
 
 const TREND_MONTHS = 6;
 
 @Component({
   selector: 'kp-reports-page',
-  imports: [VdButton, VD_CARD, VdBarChart, VdIcon, VdStat, MonthBreakdown],
+  imports: [VdButton, VD_CARD, VdBarChart, VdIcon, VdStat, MonthBreakdown, MonthPlanCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './reports-page.scss',
   templateUrl: './reports-page.html',

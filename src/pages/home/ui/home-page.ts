@@ -13,6 +13,7 @@ import { AccountsOverview } from '@widgets/accounts-overview';
 import { ActivityList } from '@widgets/activity-list';
 import { EnvelopeGrid } from '@widgets/envelope-grid';
 import { MonthBreakdown } from '@widgets/month-breakdown';
+import { MonthPlanCard } from '@widgets/month-plan';
 import { OverviewSummary } from '@widgets/overview-summary';
 import { TipsPanel } from '@widgets/tips-panel';
 import { MESSAGES } from '../i18n/messages';
@@ -32,6 +33,7 @@ const RECENT = 8;
     ActivityList,
     EnvelopeGrid,
     MonthBreakdown,
+    MonthPlanCard,
     OverviewSummary,
     TipsPanel,
   ],

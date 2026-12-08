@@ -1,0 +1,88 @@
+@let p = plan();
+<section vdCard class="plan" aria-labelledby="kp-plan-title">
+  <div class="head">
+    <div>
+      <h2 id="kp-plan-title" class="title">{{ t().title }}</h2>
+      <p class="muted">{{ t().caption(monthLabel()) }}</p>
+    </div>
+    @if (compact()) {
+      <a vdButton variant="ghost" size="sm" routerLink="/reports">
+        {{ t().reports }}
+        <vd-icon slot="end" name="chevron-right" />
+      </a>
+    }
+  </div>
+
+  @if (p.planned === 0) {
+    <div vdEmptyState icon="activity" size="sm">
+      <p vdEmptyStateTitle>{{ t().empty }}</p>
+      <p vdEmptyStateDescription>{{ t().emptyText }}</p>
+      <a vdButton variant="secondary" size="sm" routerLink="/incomes">{{ t().toIncomes }}</a>
+    </div>
+  } @else {
+    <dl class="totals">
+      <div>
+        <dt>{{ t().income }}</dt>
+        <dd class="kp-money">{{ money(p.income) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t().planned }}</dt>
+        <dd>
+          <span class="kp-money">{{ money(p.planned) }}</span>
+          @if (p.income > 0) {
+            <span class="muted">{{ t().ofIncome(percent(p.planned / p.income)) }}</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ t().spent }}</dt>
+        <dd>
+          <span class="kp-money">{{ money(p.spent) }}</span>
+          <span class="muted">{{ t().ofPlan(percent(p.spent / p.planned)) }}</span>
+        </dd>
+      </div>
+    </dl>
+
+    <ul class="rows" role="list">
+      @for (row of rows(); track row.envelope.id) {
+        <li class="row" [attr.data-over]="over(row) || null">
+          <div class="line">
+            <span class="name">{{ row.envelope.name }}</span>
+            @if (row.planned > 0) {
+              <span class="share">{{
+                t().plan(percent(row.plannedShare), money(row.planned))
+              }}</span>
+            }
+          </div>
+          @if (row.used === null) {
+            <p class="fact muted">{{ t().outside(money(row.spent)) }}</p>
+          } @else if (row.envelope.kind === 'saving' && row.spent === 0) {
+            <p class="fact muted">{{ t().saved }}</p>
+          } @else {
+            <progress
+              vdProgress
+              size="sm"
+              [variant]="variant(row)"
+              [value]="row.used > 1 ? 1 : row.used"
+              max="1"
+              [attr.aria-label]="t().used(row.envelope.name)"
+            ></progress>
+            <div class="line fact">
+              <span>{{ t().fact(money(row.spent), percent(row.spentShare)) }}</span>
+              @if (over(row)) {
+                <span class="danger">{{ t().over(money(row.spent - row.planned)) }}</span>
+              } @else {
+                <span class="muted">{{ t().left(money(row.planned - row.spent)) }}</span>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    @if (hidden() > 0) {
+      <a vdButton variant="ghost" size="sm" class="more" routerLink="/reports">
+        {{ t().more(hidden()) }}
+      </a>
+    }
+  }
+</section>

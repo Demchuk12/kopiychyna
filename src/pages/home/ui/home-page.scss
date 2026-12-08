@@ -38,9 +38,10 @@
     grid-template-areas:
       'envelopes tips'
       'envelopes accounts'
+      'envelopes plan'
       'envelopes breakdown'
       'envelopes recent';
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     grid-template-columns: 1fr 22rem;
     align-items: start;
   }
@@ -55,6 +56,10 @@
 
   .accounts {
     grid-area: accounts;
+  }
+
+  .plan {
+    grid-area: plan;
   }
 
   .breakdown {
