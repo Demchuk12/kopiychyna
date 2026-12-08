@@ -1,9 +1,15 @@
 <header class="head">
   <h1>{{ t().hello(membership.me()?.displayName ?? '') }}</h1>
-  <button vdButton (click)="addingIncome.set(true)">
-    <vd-icon slot="start" name="trending-up" />
-    {{ t().addIncome }}
-  </button>
+  <div class="actions">
+    <a vdButton variant="ghost" routerLink="/assistant">
+      <vd-icon slot="start" name="star" />
+      {{ t().assistant }}
+    </a>
+    <button vdButton (click)="addingIncome.set(true)">
+      <vd-icon slot="start" name="trending-up" />
+      {{ t().addIncome }}
+    </button>
+  </div>
 </header>
 
 <kp-install-card dismissible />

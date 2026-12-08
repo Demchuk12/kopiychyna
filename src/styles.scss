@@ -32,9 +32,14 @@ body {
 }
 
 /* ---------------------------------------------------------------- motion
-   Moving between pages, only the page area changes (sidebar and tab bar stay put): the old page
-   fades out quickly, the new one rises in. Inside a page its blocks and list rows follow one
-   another in a short cascade. All of it is off under reduced motion. */
+   Pages change in two beats, never overlapping: the old page leaves quickly, then the new page's
+   blocks rise in one after another. Only the content area takes part; the sidebar and tab bar
+   stay put. All of it is off under reduced motion. */
+
+$kp-leave: 160ms;
+$kp-enter: 560ms;
+$kp-step: 70ms;
+$kp-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 
 .kp-page-area {
   view-transition-name: kp-page;
@@ -57,48 +62,59 @@ body {
     object-position: top;
   }
   ::view-transition-old(kp-page) {
-    animation: kp-fade-out var(--vd-duration-base) var(--vd-ease-in) both;
+    animation: kp-leave $kp-leave var(--vd-ease-in) both;
   }
+  /* The new page is live: its blocks are still hidden behind their delays, so it needs no motion of
+     its own, and nothing of it shows through the leaving page. */
   ::view-transition-new(kp-page) {
-    animation: kp-rise-in var(--vd-duration-slow) var(--vd-ease-out) both;
+    animation: none;
   }
 
   .kp-page-area > router-outlet + * > *,
   .kp-page-area ul[role='list'] > li {
-    animation: kp-rise-in 420ms var(--vd-ease-out) both;
-  }
-  .kp-page-area ul[role='list'] > li {
-    animation-duration: 360ms;
+    animation: kp-enter $kp-enter $kp-ease-enter both;
+    animation-delay: $kp-leave;
   }
   @for $i from 2 through 8 {
     .kp-page-area > router-outlet + * > *:nth-child(#{$i}) {
-      animation-delay: #{($i - 1) * 60}ms;
-    }
-    .kp-page-area ul[role='list'] > li:nth-child(#{$i}) {
-      animation-delay: #{($i - 1) * 35 + 80}ms;
+      animation-delay: $kp-leave + ($i - 1) * $kp-step;
     }
   }
   .kp-page-area > router-outlet + * > *:nth-child(n + 9) {
-    animation-delay: 480ms;
+    animation-delay: $kp-leave + 8 * $kp-step;
   }
-  .kp-page-area ul[role='list'] > li:nth-child(n + 9) {
-    animation-delay: 360ms;
+  /* List items follow their block, closer together. */
+  .kp-page-area ul[role='list'] > li {
+    animation-name: kp-enter-item;
+    animation-duration: 440ms;
   }
-  .kp-page-area ul[role='list'] > li:first-child {
-    animation-delay: 80ms;
+  @for $i from 1 through 10 {
+    .kp-page-area ul[role='list'] > li:nth-child(#{$i}) {
+      animation-delay: $kp-leave + 60ms + ($i - 1) * 40ms;
+    }
+  }
+  .kp-page-area ul[role='list'] > li:nth-child(n + 11) {
+    animation-delay: $kp-leave + 460ms;
   }
 }
 
-@keyframes kp-rise-in {
+@keyframes kp-enter {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.985;
+  }
+}
+@keyframes kp-enter-item {
   from {
     opacity: 0;
     translate: 0 12px;
   }
 }
-@keyframes kp-fade-out {
+@keyframes kp-leave {
   to {
     opacity: 0;
-    translate: 0 -6px;
+    translate: 0 -10px;
   }
 }
 
@@ -107,5 +123,9 @@ body {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
+  }
+  /* A plain swap: the old page must not linger under the new one. */
+  ::view-transition-old(*) {
+    opacity: 0;
   }
 }

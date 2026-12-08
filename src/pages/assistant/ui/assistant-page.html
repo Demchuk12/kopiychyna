@@ -1,0 +1,10 @@
+<header class="head">
+  <h1>{{ t().title }}</h1>
+  @if (!chat.empty()) {
+    <button vdButton variant="ghost" (click)="chat.clear()">
+      <vd-icon slot="start" name="refresh-cw" />
+      {{ t().clear }}
+    </button>
+  }
+</header>
+<kp-assistant-chat class="chat" />

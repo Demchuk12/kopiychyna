@@ -1,0 +1,58 @@
+import { defineMessages } from '@shared/i18n';
+
+export const MESSAGES = defineMessages({
+  uk: {
+    log: 'Розмова з помічником',
+    me: 'Ви',
+    assistant: 'Помічник',
+    thinking: 'Помічник думає…',
+    placeholder: 'Запитайте про гроші або напишіть: «кава 80 з карти»',
+    label: 'Повідомлення помічнику',
+    send: 'Надіслати',
+    hint: 'Enter — надіслати, Shift+Enter — новий рядок',
+    intro:
+      'Я бачу ваші конверти, рахунки, доходи й витрати. Можу відповісти на питання, дати пораду або підготувати запис — ви його підтвердите.',
+    suggestions: [
+      'Скільки ми витратили цього місяця і на що найбільше?',
+      'Як справи з подушкою безпеки?',
+      'Де ми можемо заощадити?',
+      'Кава 80 грн',
+    ],
+    privacy: 'Питання й дані бюджету надсилаються до Google Gemini.',
+    kinds: { expense: 'Витрата', income: 'Дохід', distribution: 'Розподіл доходу' },
+    confirm: 'Підтвердити',
+    dismiss: 'Скасувати',
+    saved: 'Записано',
+    dismissed: 'Скасовано',
+    failed: 'Не вдалося записати',
+    total: 'Разом',
+    noAccount: 'без рахунку',
+  },
+  en: {
+    log: 'Conversation with the assistant',
+    me: 'You',
+    assistant: 'Assistant',
+    thinking: 'The assistant is thinking…',
+    placeholder: 'Ask about money, or write: "coffee 80 from card"',
+    label: 'Message to the assistant',
+    send: 'Send',
+    hint: 'Enter to send, Shift+Enter for a new line',
+    intro:
+      'I can see your envelopes, accounts, income and expenses. I can answer questions, give advice, or prepare an entry for you to confirm.',
+    suggestions: [
+      'How much did we spend this month, and on what most?',
+      'How is our emergency fund?',
+      'Where could we save?',
+      'Coffee 80 UAH',
+    ],
+    privacy: 'Questions and budget data are sent to Google Gemini.',
+    kinds: { expense: 'Expense', income: 'Income', distribution: 'Income distribution' },
+    confirm: 'Confirm',
+    dismiss: 'Dismiss',
+    saved: 'Saved',
+    dismissed: 'Dismissed',
+    failed: 'Could not save',
+    total: 'Total',
+    noAccount: 'no account',
+  },
+});

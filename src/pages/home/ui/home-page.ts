@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Ledger, recentActivity } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { IncomeDialog } from '@features/add-income';
@@ -21,6 +22,7 @@ const RECENT = 8;
 @Component({
   selector: 'kp-home-page',
   imports: [
+    RouterLink,
     IncomeDialog,
     InstallCard,
     VdButton,

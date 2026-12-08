@@ -1,0 +1,60 @@
+<div class="log" role="log" [attr.aria-label]="t().log" aria-live="polite">
+  @if (chat.empty()) {
+    <div class="intro">
+      <p>{{ t().intro }}</p>
+      <div class="suggestions">
+        @for (s of t().suggestions; track s) {
+          <button vdButton size="sm" (click)="send(s)" [disabled]="chat.busy()">{{ s }}</button>
+        }
+      </div>
+      <p class="privacy">{{ t().privacy }}</p>
+    </div>
+  }
+  @for (entry of chat.entries(); track entry.id) {
+    <div class="entry" [attr.data-who]="entry.who">
+      <span class="kp-visually-hidden">{{ entry.who === 'me' ? t().me : t().assistant }}:</span>
+      @if (entry.text) {
+        <p class="bubble">{{ entry.text }}</p>
+      }
+      @for (p of entry.proposals; track p.id) {
+        <kp-assistant-proposal [proposal]="p" />
+      }
+    </div>
+  }
+  @if (chat.busy()) {
+    <div class="entry" data-who="assistant">
+      <p class="bubble thinking">
+        <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="kp-visually-hidden">{{ t().thinking }}</span>
+      </p>
+    </div>
+  }
+  @if (error(); as message) {
+    <div vdAlert variant="danger" role="alert">{{ message }}</div>
+  }
+</div>
+
+<form class="composer" (submit)="$event.preventDefault(); send()">
+  <textarea
+    #field
+    vdInput
+    rows="1"
+    maxlength="2000"
+    [attr.aria-label]="t().label"
+    [placeholder]="t().placeholder"
+    [value]="draft()"
+    (input)="draft.set($any($event.target).value)"
+    (keydown)="keydown($event)"
+  ></textarea>
+  <button
+    vdButton
+    type="submit"
+    variant="primary"
+    iconOnly
+    [attr.aria-label]="t().send"
+    [loading]="chat.busy()"
+    [disabled]="!draft().trim()"
+  >
+    <vd-icon name="arrow-up" />
+  </button>
+</form>

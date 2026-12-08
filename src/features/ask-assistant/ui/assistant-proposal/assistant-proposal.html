@@ -1,0 +1,57 @@
+@let p = proposal();
+<article vdCard class="proposal" [attr.data-status]="status()">
+  <p class="kind">{{ t().kinds[p.kind] }}</p>
+  @switch (p.kind) {
+    @case ('expense') {
+      <p class="sum kp-money">{{ money(p.amount, p.currency) }}</p>
+      <p class="details">
+        {{ details([p.envelope, p.account ?? t().noAccount, day(p.date), p.note]) }}
+      </p>
+    }
+    @case ('income') {
+      <p class="sum kp-money">{{ money(p.amount, p.currency) }}</p>
+      <p class="details">
+        {{ details([p.source, p.account ?? t().noAccount, day(p.date), p.note]) }}
+      </p>
+    }
+    @case ('distribution') {
+      <p class="details">{{ p.income }}</p>
+      <ul class="lines">
+        @for (line of p.lines; track line.envelopeId) {
+          <li>
+            <span>{{ line.envelope }}</span>
+            <span class="kp-money">{{ money(line.amount, p.currency) }}</span>
+          </li>
+        }
+        <li class="total">
+          <span>{{ t().total }}</span>
+          <span class="kp-money">{{ money(total(), p.currency) }}</span>
+        </li>
+      </ul>
+    }
+  }
+  <div class="actions">
+    @switch (status()) {
+      @case ('saved') {
+        <span vdBadge variant="success">{{ t().saved }}</span>
+      }
+      @case ('dismissed') {
+        <span vdBadge>{{ t().dismissed }}</span>
+      }
+      @default {
+        <button
+          vdButton
+          variant="primary"
+          size="sm"
+          [loading]="status() === 'saving'"
+          (click)="confirm()"
+        >
+          {{ t().confirm }}
+        </button>
+        @if (open()) {
+          <button vdButton variant="ghost" size="sm" (click)="dismiss()">{{ t().dismiss }}</button>
+        }
+      }
+    }
+  </div>
+</article>

@@ -16,6 +16,12 @@
   }
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-2);
+}
+
 .columns {
   display: grid;
   gap: var(--vd-space-6);

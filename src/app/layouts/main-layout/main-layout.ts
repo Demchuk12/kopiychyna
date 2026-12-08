@@ -14,7 +14,7 @@ import { MESSAGES } from '../../i18n/messages';
 interface NavItem {
   path: string;
   icon: VdIconName;
-  key: 'home' | 'incomes' | 'accounts' | 'reports' | 'settings';
+  key: 'home' | 'incomes' | 'accounts' | 'assistant' | 'reports' | 'settings';
   /** Whether the phone's tab bar shows it too; there it is reached from the overview. */
   tab: boolean;
 }
@@ -23,6 +23,7 @@ const NAV: readonly NavItem[] = [
   { path: '/', icon: 'layout-dashboard', key: 'home', tab: true },
   { path: '/incomes', icon: 'trending-up', key: 'incomes', tab: true },
   { path: '/accounts', icon: 'credit-card', key: 'accounts', tab: false },
+  { path: '/assistant', icon: 'star', key: 'assistant', tab: false },
   { path: '/reports', icon: 'bar-chart', key: 'reports', tab: true },
   { path: '/settings', icon: 'settings', key: 'settings', tab: true },
 ];

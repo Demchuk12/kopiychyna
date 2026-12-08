@@ -84,9 +84,11 @@ accounts card.
 
 ## D12 — Smooth pages within reduced motion
 
-Pages change through a named view transition on the content area (the sidebar and tab bar stay
-put); page blocks and list items rise in with a short stagger. Everything sits inside
-`prefers-reduced-motion: no-preference`. Date fields use Vadem's date picker for one look on every
+Pages change in two beats: the old page fades up and out (160 ms) through a named view transition
+on the content area (the sidebar and tab bar stay put), then the new page's blocks and list items
+rise in with a stagger. The new snapshot itself is not animated, so the two pages never cross-fade
+over each other (which looked like ghosting). Everything sits inside
+`prefers-reduced-motion: no-preference`; with reduced motion the page swaps at once. Date fields use Vadem's date picker for one look on every
 platform.
 
 ## D13 — The install card knows the platform
@@ -95,3 +97,17 @@ platform.
 Share → "Add to Home Screen" steps on iPhone and iPad, the browser menu on other phones, and "open
 in the browser" inside in-app browsers (Telegram, Instagram…), which cannot install at all. The
 overview shows it until dismissed; Settings always shows it while the app is not installed.
+
+## D14 — The assistant: Gemini in an Edge Function, proposals only
+
+The assistant runs as the Supabase Edge Function `assistant`, which calls the Gemini API
+(`@google/genai`) with the key in the `GEMINI_API_KEY` secret; the model is `GEMINI_MODEL`
+(default `gemini-4-hydrogen`). The function builds its Supabase client from the caller's token,
+so the model reads only what RLS lets that person read. Its tools read the budget (state, a
+period summary, entries) and *propose* an expense, an income or a distribution; the function
+validates a proposal (ids, currencies, what is left to distribute) and returns it, but never
+writes. The app shows each proposal as a card and saves it through the ledger only after
+"Confirm", so every database rule still applies and the entry names its real author. The function
+is stateless: the client sends the conversation back each time (trimmed), and notes on what was
+confirmed or dismissed ride along with the next message. Budget data goes to Google; the chat
+says so. `GEMINI_BASE_URL` exists only to point the SDK at a fake server in tests.

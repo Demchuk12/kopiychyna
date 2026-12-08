@@ -1,0 +1,19 @@
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--vd-space-4);
+  min-block-size: calc(100dvh - 10rem);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-3);
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    font-size: var(--vd-text-2xl);
+  }
+}
