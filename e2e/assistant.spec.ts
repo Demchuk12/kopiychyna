@@ -15,7 +15,7 @@ test('the assistant proposes an expense and saves it only when confirmed', async
   await page.route('**/functions/v1/assistant', async (route) => {
     calls += 1;
     if (calls === 2) {
-      await route.fulfill({ status: 502, json: { code: 'assistant_failed' } });
+      await route.fulfill({ status: 503, json: { code: 'assistant_busy' } });
       return;
     }
     await route.fulfill({
@@ -58,7 +58,7 @@ test('the assistant proposes an expense and saves it only when confirmed', async
 
   await message.fill('ще одну');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Gemini зараз перевантажений');
 
   await page.getByRole('link', { name: 'Огляд' }).first().click();
   await expect(envelopeCard(page, 'Продукти')).toContainText('−80');

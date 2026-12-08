@@ -2,7 +2,17 @@
   display: grid;
   grid-template-rows: auto 1fr;
   gap: var(--vd-space-4);
-  min-block-size: calc(100dvh - 10rem);
+  /* Fills the screen between the layout's paddings, so the composer rests at the bottom: just
+     above the tab bar and its "+" on a phone. */
+  min-block-size: calc(100dvh - 6rem - env(safe-area-inset-bottom));
+  margin-block-end: calc(-1 * var(--vd-space-2));
+}
+
+@media (width >= 48rem) {
+  :host {
+    min-block-size: calc(100dvh - 2 * var(--vd-space-8));
+    margin-block-end: 0;
+  }
 }
 
 .head {

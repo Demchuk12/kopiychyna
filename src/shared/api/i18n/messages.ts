@@ -18,6 +18,8 @@ export const MESSAGES = defineMessages({
       no_rate: 'Немає курсу НБУ для цієї валюти. Спробуйте пізніше.',
       assistant_unconfigured: 'Помічника ще не налаштовано: на сервері немає ключа Gemini.',
       assistant_failed: 'Помічник зараз не відповідає. Спробуйте ще раз.',
+      assistant_busy:
+        'Gemini зараз перевантажений або вичерпано ліміт запитів. Спробуйте за хвилину.',
       rate_mismatch: 'В одній валюті сума має бути однаковою з обох боків.',
       invalid_household: 'Запис належить іншому бюджету.',
       forbidden: 'Немає доступу до цих даних.',
@@ -42,6 +44,7 @@ export const MESSAGES = defineMessages({
       no_rate: 'There is no NBU rate for this currency. Try again later.',
       assistant_unconfigured: 'The assistant is not set up yet: the server has no Gemini key.',
       assistant_failed: 'The assistant is not answering right now. Please try again.',
+      assistant_busy: 'Gemini is overloaded or out of requests right now. Try again in a minute.',
       rate_mismatch: 'In one currency both sides must be the same amount.',
       invalid_household: 'This entry belongs to another budget.',
       forbidden: 'You have no access to this data.',

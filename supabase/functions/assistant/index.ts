@@ -1,6 +1,12 @@
 // The budget assistant: Gemini with tools that read the caller's own budget and propose entries.
 // The conversation lives in the app and is sent whole each time; nothing is stored here.
-import { type Content, type FunctionDeclaration, GoogleGenAI, type Part } from '@google/genai';
+import {
+  type Content,
+  type FunctionDeclaration,
+  type GenerateContentParameters,
+  GoogleGenAI,
+  type Part,
+} from '@google/genai';
 import { createClient } from '@supabase/supabase-js';
 import { Budget } from './budget.ts';
 import { type Proposal, Rejected, propose } from './proposals.ts';
@@ -9,6 +15,11 @@ const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-4-hydrogen';
 /** Model turns per request: reading a few things, then answering. */
 const MAX_STEPS = 8;
 const MAX_HISTORY = 60;
+/** Pauses before retrying when Gemini is overloaded (503) or rate-limited (429). */
+const RETRY_AFTER_MS = [1000, 3000];
+
+/** Gemini's "too busy" answers: short spikes pass after a pause, so they are worth a retry. */
+const busy = (error: unknown) => [429, 503].includes((error as { status?: number })?.status ?? 0);
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -149,6 +160,18 @@ overspent should be covered from envelopes with spare money. You are not a licen
 adviser; for investments, taxes or loans suggest checking with a professional.`;
 }
 
+async function generate(ai: GoogleGenAI, request: GenerateContentParameters) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await ai.models.generateContent(request);
+    } catch (error) {
+      if (!busy(error) || attempt >= RETRY_AFTER_MS.length) throw error;
+      console.warn(`gemini busy, retry ${attempt + 1}`);
+      await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS[attempt]));
+    }
+  }
+}
+
 /** Keeps the latest turns, starting at a person's message so no tool call loses its answer. */
 function trim(history: Content[]): Content[] {
   if (history.length <= MAX_HISTORY) return history;
@@ -196,7 +219,7 @@ Deno.serve(async (request) => {
 
   try {
     for (let step = 0; step < MAX_STEPS; step++) {
-      const response = await ai.models.generateContent({
+      const response = await generate(ai, {
         model: MODEL,
         contents,
         config: {
@@ -240,6 +263,8 @@ Deno.serve(async (request) => {
     }
   } catch (error) {
     console.error('gemini', error);
+    // Still busy after the retries: the person should try again in a minute, not report a bug.
+    if (busy(error)) return json({ code: 'assistant_busy' }, 503);
     return json({ code: 'assistant_failed' }, 502);
   }
 
