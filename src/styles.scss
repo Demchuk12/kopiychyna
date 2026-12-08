@@ -71,7 +71,7 @@ $kp-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .kp-page-area > router-outlet + * > *,
-  .kp-page-area ul[role='list'] > li {
+  .kp-page-area ul[role='list']:not(.vd-donut__list) > li {
     animation: kp-enter $kp-enter $kp-ease-enter both;
     animation-delay: $kp-leave;
   }
@@ -84,16 +84,16 @@ $kp-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
     animation-delay: $kp-leave + 8 * $kp-step;
   }
   /* List items follow their block, closer together. */
-  .kp-page-area ul[role='list'] > li {
+  .kp-page-area ul[role='list']:not(.vd-donut__list) > li {
     animation-name: kp-enter-item;
     animation-duration: 440ms;
   }
   @for $i from 1 through 10 {
-    .kp-page-area ul[role='list'] > li:nth-child(#{$i}) {
+    .kp-page-area ul[role='list']:not(.vd-donut__list) > li:nth-child(#{$i}) {
       animation-delay: $kp-leave + 60ms + ($i - 1) * 40ms;
     }
   }
-  .kp-page-area ul[role='list'] > li:nth-child(n + 11) {
+  .kp-page-area ul[role='list']:not(.vd-donut__list) > li:nth-child(n + 11) {
     animation-delay: $kp-leave + 460ms;
   }
 }
