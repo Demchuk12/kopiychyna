@@ -31,12 +31,13 @@ src/widgets/    overview-summary, envelope-grid, tips-panel, activity-list, mont
 src/features/   sign-in, set-up-household, add-expense, add-income, distribute-income,
                 transfer-money, edit-envelope, edit-template, invite-partner, delete-entry,
                 app-settings, install-app, edit-account, transfer-between-accounts,
-                ask-assistant, edit-recurring, settle-recurring
+                ask-assistant, edit-recurring, settle-recurring, manage-notifications
 src/entities/   session (auth + household membership), ledger (envelopes, incomes, allocations,
                 expenses, templates, accounts, account transfers, recurring payments; live
                 store; pure libs: distribution, tips, reports, plan, activity, recurring)
 src/shared/     api (Supabase client, errors, NBU rates), i18n (texts, numbers, money), lib
-supabase/       migrations, pgTAP tests, functions/assistant (Gemini, Deno)
+supabase/       migrations, pgTAP tests, functions/assistant (Gemini, Deno),
+                functions/notify (Web Push, called by triggers and pg_cron)
 e2e/            Playwright: two people in one budget, money flows, assistant (mocked), axe
 ```
 

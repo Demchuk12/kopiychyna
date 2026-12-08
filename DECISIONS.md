@@ -143,3 +143,21 @@ two people cannot record it twice; it writes an ordinary expense or income under
 name, and an income then goes on to distribution like any other. A monthly payment on the 31st
 falls on the last day of shorter months and returns to the 31st; changing the date or the
 frequency starts the schedule over from the new date. Deleting a payment keeps what it recorded.
+
+## D18 — Push notifications go through one Edge Function
+
+Each device turns notifications on in Settings; its Web Push subscription is a row in
+`push_subscriptions` with the topics it wants (due recurring payments, an envelope going into
+the red, the partner's income) and its language. Only the person sees and removes their own
+devices, and signing out removes the current one. The database decides *when*: an `after insert`
+trigger on expenses and incomes, and a pg_cron job at 06:00 and 07:00 UTC, post to the `notify`
+function through pg_net with a shared secret; its address and the secret live in Vault
+(`notify_url`, `notify_secret`), so without them (locally, in tests) nothing is sent. The
+function decides *what*: it reads with the service role, notifies about an expense only when it
+took the envelope below zero, never tells people about their own entries, and sends the morning
+reminder only when it is 9:00 in Kyiv, which makes one of the two cron runs a no-op whatever
+the daylight saving time. It encrypts and signs with `web-push` (`generateRequestDetails`) and
+sends with `fetch`; subscriptions the push service has dropped (404/410) are deleted. Payloads
+use Angular's service worker format, so a tap opens the right page without custom worker code.
+Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NOTIFY_SECRET`; the public key is also in
+`environment*.ts`. On an iPhone pushes work only once the app is on the home screen.

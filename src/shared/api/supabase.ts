@@ -17,3 +17,6 @@ export const SUPABASE = new InjectionToken<SupabaseClient>('SUPABASE', {
 });
 
 export const PASSWORD_SIGN_IN = environment.passwordSignIn;
+
+/** The public half of the Web Push key pair, for subscribing a device to notifications. */
+export const VAPID_PUBLIC_KEY = environment.vapidPublicKey;

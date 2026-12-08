@@ -1,0 +1,24 @@
+.setting {
+  display: grid;
+  gap: var(--vd-space-2);
+  justify-items: start;
+}
+
+.label {
+  font-size: var(--vd-text-sm);
+  font-weight: var(--vd-weight-medium);
+}
+
+.text {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+.topics {
+  display: grid;
+  gap: var(--vd-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

@@ -7,6 +7,7 @@ import { InstallCard } from '@features/install-app';
 import { EnvelopeDialog } from '@features/edit-envelope';
 import { TemplateDialog } from '@features/edit-template';
 import { InvitePanel } from '@features/invite-partner';
+import { NotificationSettings, PushDevice } from '@features/manage-notifications';
 import { apiAction } from '@shared/api';
 import { injectMessages } from '@shared/i18n';
 import { VdBadge } from '@vadem/ui/badge';
@@ -27,6 +28,7 @@ import { MESSAGES } from '../i18n/messages';
     EnvelopeDialog,
     TemplateDialog,
     InvitePanel,
+    NotificationSettings,
     VdBadge,
     VdButton,
     VD_CARD,
@@ -42,6 +44,7 @@ export class SettingsPage {
   protected readonly t = injectMessages(MESSAGES);
   protected readonly membership = inject(Membership);
   private readonly session = inject(Session);
+  private readonly push = inject(PushDevice);
   private readonly ledger = inject(Ledger);
   private readonly router = inject(Router);
   private readonly toaster = inject(VdToaster);
@@ -92,6 +95,7 @@ export class SettingsPage {
   }
 
   protected async signOut(): Promise<void> {
+    await this.push.forget();
     await this.session.signOut();
     await this.router.navigateByUrl('/login');
   }

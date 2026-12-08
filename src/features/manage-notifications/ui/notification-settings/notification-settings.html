@@ -1,0 +1,44 @@
+@let state = device.state();
+<div class="setting">
+  <span class="label">{{ t().title }}</span>
+  @switch (state) {
+    @case ('unsupported') {
+      <p class="text">{{ t().unsupported }}</p>
+    }
+    @case ('denied') {
+      <p class="text">{{ t().denied }}</p>
+    }
+    @case ('loading') {}
+    @default {
+      <label vdChoice>
+        <input
+          type="checkbox"
+          vdSwitch
+          [checked]="state === 'on'"
+          [disabled]="busy()"
+          (change)="toggle($event)"
+        />
+        {{ t().device }}
+      </label>
+      @if (state === 'on') {
+        <fieldset class="topics">
+          <legend class="label">{{ t().topicsLabel }}</legend>
+          @for (topic of allTopics; track topic) {
+            <label vdChoice>
+              <input
+                type="checkbox"
+                vdSwitch
+                [checked]="device.topics().includes(topic)"
+                (change)="setTopic(topic, $event)"
+              />
+              {{ t().topics[topic] }}
+            </label>
+          }
+        </fieldset>
+        <button vdButton size="sm" variant="secondary" [loading]="testBusy()" (click)="test()">
+          {{ t().test }}
+        </button>
+      }
+    }
+  }
+</div>
