@@ -1,4 +1,16 @@
-export { daysBetween, localDate, monthOf, monthsBetween, shiftMonth } from './dates';
+export {
+  daysBetween,
+  inPeriod,
+  isWholeMonths,
+  localDate,
+  monthOf,
+  monthPeriod,
+  monthsBetween,
+  monthsIn,
+  monthsPeriod,
+  shiftMonth,
+  type Period,
+} from './dates';
 export { clearFields } from './forms';
 export { InstallPrompt } from './install-prompt';
 export { readJson, removeKey, writeJson } from './local-storage';

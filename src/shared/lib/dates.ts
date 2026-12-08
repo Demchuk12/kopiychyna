@@ -29,3 +29,42 @@ export function monthsBetween(from: string, to: string): number {
   const [ty, tm] = to.split('-').map(Number);
   return (ty - fy) * 12 + (tm - fm);
 }
+
+/** A span of days, both ends included, as YYYY-MM-DD. */
+export interface Period {
+  from: string;
+  to: string;
+}
+
+/** The last day of a "YYYY-MM" month. */
+function lastDay(month: string): string {
+  const [year, index] = month.split('-').map(Number);
+  return localDate(new Date(year, index, 0));
+}
+
+/** The whole of a "YYYY-MM" month. */
+export function monthPeriod(month: string): Period {
+  return { from: `${month}-01`, to: lastDay(month) };
+}
+
+/** Whole months from the month of `from` through the month of `to` (`to` inclusive). */
+export function monthsPeriod(from: string, to: string): Period {
+  return { from: `${from}-01`, to: lastDay(to) };
+}
+
+/** Whether a YYYY-MM-DD date falls in the period. */
+export const inPeriod = (date: string, period: Period): boolean =>
+  date >= period.from && date <= period.to;
+
+/** Every "YYYY-MM" month the period touches, in order. */
+export function monthsIn(period: Period): string[] {
+  const last = monthOf(period.to);
+  const months: string[] = [];
+  for (let m = monthOf(period.from); m <= last; m = shiftMonth(m, 1)) months.push(m);
+  return months;
+}
+
+/** Whether the period starts on the first of a month and ends on the last day of one. */
+export function isWholeMonths(period: Period): boolean {
+  return period.from.endsWith('-01') && period.to === lastDay(monthOf(period.to));
+}

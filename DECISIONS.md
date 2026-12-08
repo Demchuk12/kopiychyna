@@ -121,3 +121,12 @@ month, both converted into the base currency. Shares are of the whole plan, so "
 envelopes are not plan. Savings envelopes read "put aside" unless money was spent from them, and
 spending from envelopes nothing was planned for shows as "outside the plan". Full on Reports,
 the largest four parts on the overview.
+
+## D16 — Reports cover a period, chosen by preset or by dates
+
+Reports show any span of days: one tap for this month, last month, this quarter or this year,
+or "Свій період" with Vadem's date range picker. The arrows step a preset by its own length
+(month, quarter, year) and stop at today; a custom span has no arrows. Totals, the plan (D15)
+and the rings count the period; the trend stays monthly, covering the period's months and at
+least the last six. Report functions take a `Period` (`{ from, to }`, both included); the
+overview passes the current month.

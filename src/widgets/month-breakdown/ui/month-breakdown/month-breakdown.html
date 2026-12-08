@@ -20,7 +20,7 @@
   @if (parts().categories.length > 0) {
     <vd-donut-chart
       [title]="t().titles[kind()]"
-      [description]="monthLabel()"
+      [description]="periodLabel()"
       [categories]="parts().categories"
       [values]="parts().values"
       [format]="format"

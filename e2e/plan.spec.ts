@@ -7,7 +7,7 @@ test('the month plan shows how income was split and what was spent of it', async
   await createHousehold(page, 'Аня');
 
   const plan = page.locator('kp-month-plan');
-  await expect(plan).toContainText('Цього місяця дохід ще не розподілено');
+  await expect(plan).toContainText('За цей період дохід не розподіляли');
 
   // The starter template gives groceries 25%.
   await page.getByRole('button', { name: 'Додати дохід' }).click();

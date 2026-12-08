@@ -11,7 +11,8 @@ import { RouterLink } from '@angular/router';
 import { Ledger, incomeBySource, spendingByEnvelope } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { Rates } from '@shared/api';
-import { I18n, LOCALE_TAGS, capitalize, injectMessages, injectMoneyFormat } from '@shared/i18n';
+import { I18n, formatPeriod, injectMessages, injectMoneyFormat } from '@shared/i18n';
+import type { Period } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdDonutChart } from '@vadem/ui/chart';
@@ -50,8 +51,8 @@ export class MonthBreakdown {
   private readonly i18n = inject(I18n);
   private readonly money = injectMoneyFormat();
 
-  /** Month as YYYY-MM. */
-  readonly month = input.required<string>();
+  /** The days to show, e.g. a whole month. */
+  readonly period = input.required<Period>();
   /** On the overview: fewer slices and a link to the reports. */
   readonly compact = input(false, { transform: booleanAttribute });
 
@@ -60,26 +61,19 @@ export class MonthBreakdown {
   /** The chart works in major units; its text goes through the app's money format. */
   protected readonly format = (major: number) => this.money(Math.round(major * 100), this.base());
 
-  protected readonly monthLabel = computed(() =>
-    capitalize(
-      new Intl.DateTimeFormat(LOCALE_TAGS[this.i18n.locale()], {
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date(`${this.month()}-15T12:00:00`)),
-    ),
-  );
+  protected readonly periodLabel = computed(() => formatPeriod(this.period(), this.i18n.locale()));
 
   protected readonly parts = computed(() => {
     const rows =
       this.kind() === 'spending'
         ? spendingByEnvelope(
-            this.month(),
+            this.period(),
             this.ledger.expenses(),
             this.ledger.envelopes(),
             this.base(),
             this.rates.table(),
           ).map((row) => ({ name: row.envelope.name, amount: row.amount }))
-        : incomeBySource(this.month(), this.ledger.incomes(), this.base(), this.rates.table()).map(
+        : incomeBySource(this.period(), this.ledger.incomes(), this.base(), this.rates.table()).map(
             (row) => ({ name: row.source, amount: row.amount }),
           );
     return {

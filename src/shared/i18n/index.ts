@@ -9,4 +9,5 @@ export {
   parseMoney,
 } from './money';
 export { capitalize, formatNumber, injectNumberFormat, parseNumber } from './numbers';
+export { formatPeriod } from './period';
 export { provideVademLocale } from './vadem-locale';

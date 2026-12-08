@@ -5,7 +5,7 @@ import { Membership } from '@entities/session';
 import { IncomeDialog } from '@features/add-income';
 import { InstallCard } from '@features/install-app';
 import { injectMessages } from '@shared/i18n';
-import { localDate, monthOf } from '@shared/lib';
+import { localDate, monthOf, monthPeriod } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdIcon } from '@vadem/ui/icon';
@@ -46,7 +46,7 @@ export class HomePage {
   private readonly ledger = inject(Ledger);
   protected readonly membership = inject(Membership);
   protected readonly addingIncome = signal(false);
-  protected readonly month = monthOf(localDate());
+  protected readonly month = monthPeriod(monthOf(localDate()));
 
   protected readonly recent = computed(() =>
     recentActivity(

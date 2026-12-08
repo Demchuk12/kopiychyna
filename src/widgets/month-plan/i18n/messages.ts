@@ -2,8 +2,8 @@ import { defineMessages } from '@shared/i18n';
 
 export const MESSAGES = defineMessages({
   uk: {
-    title: 'План місяця',
-    caption: (month: string) => `${month}: як розподілили дохід і що з того витратили`,
+    title: (month: boolean): string => (month ? 'План місяця' : 'План за період'),
+    caption: (period: string) => `${period}: як розподілили дохід і що з того витратили`,
     income: 'Дохід',
     planned: 'Розподілено',
     spent: 'Витрачено',
@@ -16,15 +16,15 @@ export const MESSAGES = defineMessages({
     saved: 'відкладено',
     outside: (sum: string) => `поза планом · витрачено ${sum}`,
     used: (name: string) => `${name}: витрачено від плану`,
-    empty: 'Цього місяця дохід ще не розподілено',
+    empty: 'За цей період дохід не розподіляли',
     emptyText: 'План складається з того, як ви розкладаєте дохід по конвертах.',
     toIncomes: 'До доходів',
     more: (count: number) => `Ще ${count} у звітах`,
     reports: 'Усі звіти',
   },
   en: {
-    title: 'Month plan',
-    caption: (month: string) => `${month}: how income was split and what was spent of it`,
+    title: (month: boolean): string => (month ? 'Month plan' : 'Plan for the period'),
+    caption: (period: string) => `${period}: how income was split and what was spent of it`,
     income: 'Income',
     planned: 'Distributed',
     spent: 'Spent',
@@ -37,7 +37,7 @@ export const MESSAGES = defineMessages({
     saved: 'put aside',
     outside: (sum: string) => `outside the plan · spent ${sum}`,
     used: (name: string) => `${name}: spent of the plan`,
-    empty: 'No income distributed this month yet',
+    empty: 'No income was distributed in this period',
     emptyText: 'The plan is how you split income into envelopes.',
     toIncomes: 'Go to income',
     more: (count: number) => `${count} more in reports`,

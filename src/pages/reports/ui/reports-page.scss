@@ -24,8 +24,24 @@
 
 .month {
   min-inline-size: 9rem;
+  overflow-wrap: anywhere;
   font-weight: var(--vd-weight-semibold);
   text-align: center;
+}
+
+.period {
+  display: grid;
+  gap: var(--vd-space-3);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-2);
+}
+
+.range {
+  max-inline-size: 26rem;
 }
 
 .stats {

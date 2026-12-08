@@ -20,8 +20,8 @@
   <kp-tips-panel class="tips" />
   <kp-envelope-grid class="envelopes" />
   <kp-accounts-overview class="accounts" />
-  <kp-month-plan class="plan" compact [month]="month" />
-  <kp-month-breakdown class="breakdown" compact [month]="month" />
+  <kp-month-plan class="plan" compact [period]="month" />
+  <kp-month-breakdown class="breakdown" compact [period]="month" />
   <section vdCard class="recent" aria-labelledby="kp-recent-title">
     <h2 id="kp-recent-title" class="title">{{ t().recent }}</h2>
     <kp-activity-list [entries]="recent()" />

@@ -1,11 +1,11 @@
-import { convert, monthOf, type RateTable } from '@shared/lib';
+import { convert, inPeriod, type Period, type RateTable } from '@shared/lib';
 import type { Allocation, Envelope, Expense, Income } from '../model/ledger.types';
 
 export interface PlanRow {
   envelope: Envelope;
-  /** What the month's incomes gave the envelope, base-currency minor units. */
+  /** What the period's incomes gave the envelope, base-currency minor units. */
   planned: number;
-  /** What the envelope spent in the month, base-currency minor units. */
+  /** What the envelope spent in the period, base-currency minor units. */
   spent: number;
   /** Share of the whole plan given to this envelope, 0..1; 0 when outside the plan. */
   plannedShare: number;
@@ -15,35 +15,35 @@ export interface PlanRow {
   used: number | null;
 }
 
-export interface MonthPlan {
-  /** The month's income, base-currency minor units. */
+export interface PeriodPlan {
+  /** The period's income, base-currency minor units. */
   income: number;
   /** How much of it was distributed into envelopes. */
   planned: number;
-  /** Everything spent from envelopes that month, planned or not. */
+  /** Everything spent from envelopes in the period, planned or not. */
   spent: number;
   /** Envelopes with a plan, largest first, then those that spent outside it. */
   rows: PlanRow[];
 }
 
 /**
- * A month's plan and what came of it. The plan is how the incomes received that month were
- * distributed into envelopes; the fact is what each envelope spent in the month. Transfers
+ * A period's plan and what came of it. The plan is how the incomes received in the period were
+ * distributed into envelopes; the fact is what each envelope spent in the period. Transfers
  * between envelopes are not part of the plan. Amounts are converted into the base currency.
  */
-export function monthPlan(
-  month: string,
+export function periodPlan(
+  period: Period,
   incomes: readonly Income[],
   allocations: readonly Allocation[],
   expenses: readonly Expense[],
   envelopes: readonly Envelope[],
   base: string,
   rates: RateTable,
-): MonthPlan {
+): PeriodPlan {
   const ofMonth = new Set<string>();
   let income = 0;
   for (const item of incomes) {
-    if (monthOf(item.receivedOn) !== month) continue;
+    if (!inPeriod(item.receivedOn, period)) continue;
     ofMonth.add(item.id);
     income += convert(item.amount, item.currency, base, rates) ?? 0;
   }
@@ -59,7 +59,7 @@ export function monthPlan(
   const spent = new Map<string, number>();
   for (const x of expenses) {
     const from = currency.get(x.envelopeId);
-    if (!from || monthOf(x.spentOn) !== month) continue;
+    if (!from || !inPeriod(x.spentOn, period)) continue;
     spent.set(
       x.envelopeId,
       (spent.get(x.envelopeId) ?? 0) + (convert(x.amount, from, base, rates) ?? 0),

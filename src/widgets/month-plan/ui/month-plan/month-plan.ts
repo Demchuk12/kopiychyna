@@ -7,10 +7,11 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Ledger, monthPlan, type PlanRow } from '@entities/ledger';
+import { Ledger, periodPlan, type PlanRow } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { Rates } from '@shared/api';
-import { I18n, LOCALE_TAGS, capitalize, injectMessages, injectMoneyFormat } from '@shared/i18n';
+import { I18n, formatPeriod, injectMessages, injectMoneyFormat } from '@shared/i18n';
+import { isWholeMonths, type Period } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
@@ -40,16 +41,16 @@ export class MonthPlanCard {
   private readonly i18n = inject(I18n);
   private readonly moneyFormat = injectMoneyFormat();
 
-  /** Month as YYYY-MM. */
-  readonly month = input.required<string>();
+  /** The days to show, e.g. a whole month. */
+  readonly period = input.required<Period>();
   /** On the overview: the largest parts only and a link to the reports. */
   readonly compact = input(false, { transform: booleanAttribute });
 
   private readonly base = computed(() => this.membership.household()?.baseCurrency ?? 'UAH');
 
   protected readonly plan = computed(() =>
-    monthPlan(
-      this.month(),
+    periodPlan(
+      this.period(),
       this.ledger.incomes(),
       this.ledger.allocations(),
       this.ledger.expenses(),
@@ -65,14 +66,12 @@ export class MonthPlanCard {
   });
   protected readonly hidden = computed(() => this.plan().rows.length - this.rows().length);
 
-  protected readonly monthLabel = computed(() =>
-    capitalize(
-      new Intl.DateTimeFormat(LOCALE_TAGS[this.i18n.locale()], {
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date(`${this.month()}-15T12:00:00`)),
-    ),
-  );
+  /** One calendar month: the card is "the month's plan". */
+  protected readonly oneMonth = computed(() => {
+    const { from, to } = this.period();
+    return isWholeMonths(this.period()) && from.slice(0, 7) === to.slice(0, 7);
+  });
+  protected readonly periodLabel = computed(() => formatPeriod(this.period(), this.i18n.locale()));
 
   protected money(minor: number): string {
     return this.moneyFormat(minor, this.base());

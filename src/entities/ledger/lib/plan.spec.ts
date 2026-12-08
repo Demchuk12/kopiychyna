@@ -1,6 +1,7 @@
+import { monthPeriod } from '@shared/lib';
 import type { Allocation } from '../model/ledger.types';
 import { RATES, envelope, expense, income } from './fixtures.spec-helpers';
-import { monthPlan } from './plan';
+import { periodPlan } from './plan';
 
 function allocation(
   incomeId: string | null,
@@ -23,7 +24,7 @@ function allocation(
   };
 }
 
-describe('monthPlan', () => {
+describe('periodPlan', () => {
   const envelopes = [
     envelope('food'),
     envelope('fun'),
@@ -51,7 +52,15 @@ describe('monthPlan', () => {
     expense('food', 77, '2026-10-31'),
   ];
 
-  const plan = monthPlan('2026-11', incomes, allocations, expenses, envelopes, 'UAH', RATES);
+  const plan = periodPlan(
+    monthPeriod('2026-11'),
+    incomes,
+    allocations,
+    expenses,
+    envelopes,
+    'UAH',
+    RATES,
+  );
 
   it('takes the plan from how the month’s incomes were distributed, in the base currency', () => {
     expect(plan.income).toBe(12_000);
@@ -75,7 +84,9 @@ describe('monthPlan', () => {
   });
 
   it('is empty for a month without income or spending', () => {
-    expect(monthPlan('2026-09', incomes, allocations, expenses, envelopes, 'UAH', RATES)).toEqual({
+    expect(
+      periodPlan(monthPeriod('2026-09'), incomes, allocations, expenses, envelopes, 'UAH', RATES),
+    ).toEqual({
       income: 0,
       planned: 0,
       spent: 0,

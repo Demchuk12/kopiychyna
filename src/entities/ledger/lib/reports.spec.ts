@@ -1,4 +1,5 @@
-import { incomeBySource, monthlyTotals, spendingByEnvelope } from './reports';
+import { monthPeriod } from '@shared/lib';
+import { incomeBySource, monthlyTotals, periodTotals, spendingByEnvelope } from './reports';
 import { RATES, envelope, expense, income } from './fixtures.spec-helpers';
 
 describe('reports', () => {
@@ -30,9 +31,22 @@ describe('reports', () => {
     });
   });
 
+  it('totals any span of days, savings left out', () => {
+    expect(
+      periodTotals(
+        { from: '2026-10-30', to: '2026-11-04' },
+        [income('a', 100, '2026-11-01', 'USD'), income('b', 9, '2026-11-05')],
+        expenses,
+        envelopes,
+        'UAH',
+        RATES,
+      ),
+    ).toEqual({ income: 4000, spending: 5007 });
+  });
+
   it('ranks envelopes by what they spent', () => {
     expect(
-      spendingByEnvelope('2026-11', expenses, envelopes, 'UAH', RATES).map((s) => [
+      spendingByEnvelope(monthPeriod('2026-11'), expenses, envelopes, 'UAH', RATES).map((s) => [
         s.envelope.id,
         s.amount,
       ]),
@@ -50,7 +64,7 @@ describe('reports', () => {
       { ...income('c', 50000, '2026-11-10', 'USD'), source: 'Фриланс' },
       { ...income('d', 900000, '2026-10-30'), source: 'Зарплата' },
     ];
-    expect(incomeBySource('2026-11', items, 'UAH', RATES)).toEqual([
+    expect(incomeBySource(monthPeriod('2026-11'), items, 'UAH', RATES)).toEqual([
       { source: 'Зарплата', amount: 4500000 },
       { source: 'Фриланс', amount: 2000000 },
     ]);

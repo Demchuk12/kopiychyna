@@ -11,8 +11,8 @@ export const MESSAGES = defineMessages({
     totals: { spending: 'Витрачено', income: 'Отримано' },
     other: 'Інше',
     empty: {
-      spending: 'Цього місяця витрат не було',
-      income: 'Цього місяця надходжень не було',
+      spending: 'За цей період витрат не було',
+      income: 'За цей період надходжень не було',
     },
     reports: 'Усі звіти',
   },
@@ -26,8 +26,8 @@ export const MESSAGES = defineMessages({
     totals: { spending: 'Spent', income: 'Received' },
     other: 'Other',
     empty: {
-      spending: 'No spending this month',
-      income: 'No income this month',
+      spending: 'No spending in this period',
+      income: 'No income in this period',
     },
     reports: 'All reports',
   },

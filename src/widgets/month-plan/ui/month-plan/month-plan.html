@@ -2,8 +2,8 @@
 <section vdCard class="plan" aria-labelledby="kp-plan-title">
   <div class="head">
     <div>
-      <h2 id="kp-plan-title" class="title">{{ t().title }}</h2>
-      <p class="muted">{{ t().caption(monthLabel()) }}</p>
+      <h2 id="kp-plan-title" class="title">{{ t().title(oneMonth()) }}</h2>
+      <p class="muted">{{ t().caption(periodLabel()) }}</p>
     </div>
     @if (compact()) {
       <a vdButton variant="ghost" size="sm" routerLink="/reports">

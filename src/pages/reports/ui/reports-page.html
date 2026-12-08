@@ -1,30 +1,63 @@
 <header class="head">
   <h1>{{ t().title }}</h1>
   <div class="months">
-    <button
-      vdButton
-      variant="ghost"
-      size="sm"
-      iconOnly
-      [attr.aria-label]="t().previous"
-      (click)="shift(-1)"
-    >
-      <vd-icon name="chevron-left" />
-    </button>
-    <span class="month" aria-live="polite">{{ monthLabel() }}</span>
-    <button
-      vdButton
-      variant="ghost"
-      size="sm"
-      iconOnly
-      [attr.aria-label]="t().next"
-      [disabled]="isCurrent()"
-      (click)="shift(1)"
-    >
-      <vd-icon name="chevron-right" />
-    </button>
+    @if (unit() !== 'custom') {
+      <button
+        vdButton
+        variant="ghost"
+        size="sm"
+        iconOnly
+        [attr.aria-label]="t().previous[step()]"
+        (click)="shift(-1)"
+      >
+        <vd-icon name="chevron-left" />
+      </button>
+    }
+    <span class="month" aria-live="polite">{{ periodLabel() }}</span>
+    @if (unit() !== 'custom') {
+      <button
+        vdButton
+        variant="ghost"
+        size="sm"
+        iconOnly
+        [attr.aria-label]="t().next[step()]"
+        [disabled]="!canNext()"
+        (click)="shift(1)"
+      >
+        <vd-icon name="chevron-right" />
+      </button>
+    }
   </div>
 </header>
+
+<div class="period">
+  <div class="presets" role="group" [attr.aria-label]="t().period">
+    @for (preset of presets; track preset) {
+      <button
+        vdButton
+        size="sm"
+        [variant]="active() === preset ? 'secondary' : 'ghost'"
+        [attr.aria-pressed]="active() === preset"
+        (click)="choose(preset)"
+      >
+        {{ t().presets[preset] }}
+      </button>
+    }
+  </div>
+  @if (unit() === 'custom') {
+    <vd-date-range-picker
+      class="range"
+      size="sm"
+      [value]="range()"
+      (valueChange)="pick($event)"
+      [maxDate]="today"
+      [locale]="i18n.tag()"
+      [groupLabel]="t().custom"
+      [startLabel]="t().from"
+      [endLabel]="t().to"
+    />
+  }
+</div>
 
 @let s = stats();
 <div class="stats">
@@ -52,9 +85,9 @@
   />
 </section>
 
-<kp-month-plan [month]="month()" />
+<kp-month-plan [period]="period()" />
 
-<kp-month-breakdown [month]="month()" />
+<kp-month-breakdown [period]="period()" />
 
 @if (ratesNote()) {
   <p class="note">{{ ratesNote() }}</p>

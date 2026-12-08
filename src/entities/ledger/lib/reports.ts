@@ -1,4 +1,4 @@
-import { convert, monthOf, type RateTable } from '@shared/lib';
+import { convert, inPeriod, monthOf, type Period, type RateTable } from '@shared/lib';
 import type { Envelope, Expense, Income } from '../model/ledger.types';
 
 /** Spending expenses only: money put aside and later spent from savings is not overspending. */
@@ -49,9 +49,35 @@ export interface EnvelopeSpending {
   amount: number;
 }
 
-/** What each envelope spent in a month, largest first; envelopes that spent nothing are left out. */
+/** Income and spending over a period, in the base currency; savings are not spending. */
+export function periodTotals(
+  period: Period,
+  incomes: readonly Income[],
+  expenses: readonly Expense[],
+  envelopes: readonly Envelope[],
+  base: string,
+  rates: RateTable,
+): { income: number; spending: number } {
+  let income = 0;
+  for (const item of incomes) {
+    if (inPeriod(item.receivedOn, period)) {
+      income += convert(item.amount, item.currency, base, rates) ?? 0;
+    }
+  }
+  const currencies = currencyOf(envelopes);
+  let spending = 0;
+  for (const item of spendingOf(expenses, envelopes)) {
+    const currency = currencies.get(item.envelopeId);
+    if (currency && inPeriod(item.spentOn, period)) {
+      spending += convert(item.amount, currency, base, rates) ?? 0;
+    }
+  }
+  return { income, spending };
+}
+
+/** What each envelope spent in a period, largest first; envelopes that spent nothing are left out. */
 export function spendingByEnvelope(
-  month: string,
+  period: Period,
   expenses: readonly Expense[],
   envelopes: readonly Envelope[],
   base: string,
@@ -59,7 +85,7 @@ export function spendingByEnvelope(
 ): EnvelopeSpending[] {
   const sums = new Map<string, number>();
   for (const expense of expenses) {
-    if (monthOf(expense.spentOn) === month) {
+    if (inPeriod(expense.spentOn, period)) {
       sums.set(expense.envelopeId, (sums.get(expense.envelopeId) ?? 0) + expense.amount);
     }
   }
@@ -80,18 +106,18 @@ export interface SourceIncome {
 }
 
 /**
- * What each source brought in a month, largest first. Sources are matched without regard to case
+ * What each source brought in a period, largest first. Sources are matched without regard to case
  * or surrounding spaces, so "Зарплата" and "зарплата " are one.
  */
 export function incomeBySource(
-  month: string,
+  period: Period,
   incomes: readonly Income[],
   base: string,
   rates: RateTable,
 ): SourceIncome[] {
   const sums = new Map<string, SourceIncome>();
   for (const item of incomes) {
-    if (monthOf(item.receivedOn) !== month) continue;
+    if (!inPeriod(item.receivedOn, period)) continue;
     const label = item.source.trim();
     const key = label.toLocaleLowerCase();
     const entry = sums.get(key) ?? { source: label, amount: 0 };
