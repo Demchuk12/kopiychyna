@@ -21,8 +21,8 @@ test('the month ring shows where money went and where it came from', async ({ br
   await page.getByRole('button', { name: 'Додати дохід' }).click();
   await page.getByRole('dialog').getByLabel('Сума').fill('20000');
   await page.getByRole('dialog').getByLabel('Джерело').fill('Зарплата');
-  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти й розподілити' }).click();
-  await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   await page.getByRole('link', { name: 'Звіти' }).first().click();
   const ring = page.locator('kp-month-breakdown');

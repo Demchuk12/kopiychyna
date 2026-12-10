@@ -27,7 +27,12 @@ test('an overspent envelope gets a tip, and a transfer covers it', async ({ brow
   await page.getByRole('button', { name: 'Додати дохід' }).click();
   await page.getByRole('dialog').getByLabel('Сума').fill('1000');
   await page.getByRole('dialog').getByLabel('Джерело').fill('Подарунок');
-  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await expect(page).toHaveURL(/\/incomes$/);
+  await expect(page.getByRole('listitem').filter({ hasText: 'Подарунок' })).toContainText(
+    'не розподілено 1 000 ₴',
+  );
+  await page.getByRole('link', { name: 'Подарунок', exact: true }).click();
   await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
   const distribution = page.locator('kp-distribute-form');
   await expect(distribution.getByText('Залишок: 1 000 ₴')).toBeVisible();
@@ -68,7 +73,8 @@ test('dollars go into a dollar envelope at the rate actually paid', async ({ bro
   await page.getByRole('button', { name: 'Додати дохід' }).click();
   await page.getByRole('dialog').getByLabel('Сума').fill('8200');
   await page.getByRole('dialog').getByLabel('Джерело').fill('Премія');
-  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await page.getByRole('link', { name: 'Премія', exact: true }).click();
   await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
   await page.getByRole('textbox', { name: 'Долари, ₴' }).fill('8200');
   // NBU rate 40 suggests 205 $; the bank actually gave 200 $.
