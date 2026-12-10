@@ -15,6 +15,8 @@ test('the month plan shows how income was split and what was spent of it', async
   await income.getByLabel('Сума').fill('40 000');
   await income.getByLabel('Джерело').fill('Зарплата');
   await income.getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await page.locator('kp-distribute-form').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Зарплата', exact: true }).click();
   await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
   await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
 

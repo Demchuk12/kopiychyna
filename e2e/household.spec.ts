@@ -32,6 +32,8 @@ test('two people share one budget and see each other’s entries live', async ({
   await income.getByLabel('Джерело').fill('Зарплата');
   await income.getByRole('button', { name: 'Зберегти й розподілити' }).click();
   await expect(ann).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
+  await ann.locator('kp-distribute-form').getByRole('combobox').click();
+  await ann.getByRole('option', { name: 'Зарплата', exact: true }).click();
   await expect(ann.getByText('Розподілено 40 000 ₴ з 40 000 ₴')).toBeVisible();
   await ann.getByRole('button', { name: 'Зберегти розподіл' }).click();
   await expect(ann.getByText('Дохід повністю розподілено')).toBeVisible();
