@@ -87,3 +87,39 @@ test('dollars go into a dollar envelope at the rate actually paid', async ({ bro
   await page.getByRole('link', { name: 'Огляд' }).first().click();
   await expect(envelopeCard(page, 'Долари')).toContainText('200 $');
 });
+
+test('available funds include the remaining balances of multiple incomes', async ({ browser }) => {
+  const page = await signUp(browser, 'Pool');
+  await createHousehold(page, 'Аня');
+  await page.goto('/incomes');
+
+  for (const [source, amount] of [
+    ['Подарунок', '600'],
+    ['Премія', '400'],
+  ]) {
+    await page.getByRole('button', { name: 'Додати дохід' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Сума').fill(amount);
+    await dialog.getByLabel('Джерело').fill(source);
+    await dialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  await page.getByRole('link', { name: 'Подарунок', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Транспорт, ₴' }).fill('100');
+  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await expect(page.getByText('Залишок: 500 ₴')).toBeVisible();
+
+  await page.getByRole('link', { name: 'До доходів' }).click();
+  await page.getByRole('link', { name: 'Розподілити доступні 900 ₴' }).click();
+  await expect(page.getByText('Залишок: 900 ₴')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Продукти, ₴' }).fill('900');
+  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await expect(page.locator('kp-distribute-form')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'До доходів' }).click();
+  await expect(page.getByText('розподілено', { exact: true })).toHaveCount(2);
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  await expect(envelopeCard(page, 'Продукти')).toContainText('900 ₴');
+  await expect(envelopeCard(page, 'Транспорт')).toContainText('100 ₴');
+});

@@ -6,6 +6,16 @@
   </button>
 </header>
 
+@if (unallocated().length > 0) {
+  <div class="pool">
+    @for (balance of unallocated(); track balance.currency) {
+      <a vdButton [routerLink]="['/incomes', 'distribute', balance.currency]">
+        {{ t().distributeAvailable(money(balance.amount, balance.currency)) }}
+      </a>
+    }
+  </div>
+}
+
 @if (groups().length === 0) {
   <div vdEmptyState icon="trending-up">
     <p vdEmptyStateTitle>{{ t().empty }}</p>

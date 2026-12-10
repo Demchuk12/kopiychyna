@@ -74,6 +74,8 @@ export class OverviewSummary {
       .map((u) => this.money(u.amount, u.currency))
       .join(' · '),
   );
-  /** The oldest income still waiting: distributing goes in the order money came. */
-  protected readonly nextIncome = computed(() => this.ledger.openIncomes().at(-1)?.id ?? null);
+  protected readonly distributeLink = computed(() => {
+    const balances = this.ledger.unallocated();
+    return balances.length === 1 ? ['/incomes', 'distribute', balances[0].currency] : ['/incomes'];
+  });
 }

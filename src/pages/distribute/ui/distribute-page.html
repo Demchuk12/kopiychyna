@@ -3,7 +3,18 @@
   {{ t().back }}
 </a>
 
-@if (income(); as inc) {
+@if (poolCurrency(); as currency) {
+  <header vdCard class="head">
+    <div>
+      <h1>{{ t().poolTitle }}</h1>
+      <p class="muted">{{ t().remaining }}</p>
+    </div>
+    <p class="amount kp-money">{{ money(poolRemaining(), currency) }}</p>
+  </header>
+  @if (poolRemaining() > 0) {
+    <kp-distribute-form [currency]="currency" [remaining]="poolRemaining()" />
+  }
+} @else if (income(); as inc) {
   <header vdCard class="head">
     <div>
       <h1>{{ inc.source }}</h1>
@@ -26,7 +37,7 @@
   </header>
 
   @if (remaining() > 0) {
-    <kp-distribute-form [income]="inc" [remaining]="remaining()" />
+    <kp-distribute-form [incomeId]="inc.id" [currency]="inc.currency" [remaining]="remaining()" />
   } @else {
     <div vdEmptyState icon="check-circle" size="sm">
       <p vdEmptyStateTitle>{{ t().done }}</p>

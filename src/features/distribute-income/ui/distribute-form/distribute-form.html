@@ -1,4 +1,4 @@
-@let inc = income();
+@let code = currency();
 <form class="form" (submit)="save($event)">
   @if (templates().length > 0) {
     <vd-field [label]="t().template" class="template">
@@ -56,12 +56,12 @@
   <footer class="footer" aria-live="polite">
     <div>
       <p class="progress kp-money">
-        {{ t().distributed(money(used(), inc.currency), money(remaining(), inc.currency)) }}
+        {{ t().distributed(money(used(), code), money(remaining(), code)) }}
       </p>
       @if (left() >= 0) {
-        <p class="left kp-money">{{ t().left(money(left(), inc.currency)) }}</p>
+        <p class="left kp-money">{{ t().left(money(left(), code)) }}</p>
       } @else {
-        <p class="left over kp-money">{{ t().over(money(-left(), inc.currency)) }}</p>
+        <p class="left over kp-money">{{ t().over(money(-left(), code)) }}</p>
       }
       @if (error()) {
         <p class="left over" role="alert">{{ error() }}</p>
