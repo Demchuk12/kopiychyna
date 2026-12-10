@@ -14,7 +14,12 @@ test('the month plan shows how income was split and what was spent of it', async
   const income = page.getByRole('dialog');
   await income.getByLabel('Сума').fill('40 000');
   await income.getByLabel('Джерело').fill('Зарплата');
-  await income.getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await income.getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await expect(income).toBeHidden();
+  await page.getByRole('link', { name: 'Доходи', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Зарплата', exact: true }).click();
+  await page.locator('kp-distribute-form').getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Зарплата', exact: true }).click();
   await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
   await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
 

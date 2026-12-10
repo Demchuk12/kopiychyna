@@ -12,8 +12,8 @@ export const MESSAGES = defineMessages({
     noAccount: 'Не вказувати',
     date: 'Дата',
     note: 'Нотатка',
-    save: 'Зберегти й розподілити',
-    saved: (sum: string) => `Дохід ${sum} додано. Розкладіть його по конвертах.`,
+    save: 'Зберегти',
+    saved: (sum: string) => `Дохід ${sum} додано.`,
     failed: 'Дохід не збережено',
   },
   en: {
@@ -27,8 +27,8 @@ export const MESSAGES = defineMessages({
     noAccount: 'Not specified',
     date: 'Date',
     note: 'Note',
-    save: 'Save and distribute',
-    saved: (sum: string) => `Income of ${sum} added. Now put it into envelopes.`,
+    save: 'Save',
+    saved: (sum: string) => `Income of ${sum} added.`,
     failed: 'The income was not saved',
   },
 });

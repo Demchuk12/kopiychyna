@@ -8,7 +8,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { Ledger, readLastAccount, writeLastAccount } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { apiAction } from '@shared/api';
@@ -26,7 +25,7 @@ import { MESSAGES } from '../../i18n/messages';
 /** The account select's value when the income names no account. */
 const NO_ACCOUNT = 'none';
 
-/** Records money that came in, then goes straight to distributing it. */
+/** Records money that came in. */
 @Component({
   selector: 'kp-income-dialog',
   imports: [VdButton, VdDatePicker, VD_DIALOG, VdField, VdInput, VdSelect, VdOption],
@@ -39,7 +38,6 @@ export class IncomeDialog {
   private readonly i18n = inject(I18n);
   private readonly ledger = inject(Ledger);
   private readonly membership = inject(Membership);
-  private readonly router = inject(Router);
   private readonly toaster = inject(VdToaster);
   private readonly money = injectMoneyFormat();
   private readonly action = apiAction();
@@ -116,6 +114,5 @@ export class IncomeDialog {
     this.toaster.success(this.t().saved(this.money(amount, this.currency())));
     clearFields(form, ['amount', 'source', 'note']);
     this.open.set(false);
-    await this.router.navigate(['/incomes', id]);
   }
 }

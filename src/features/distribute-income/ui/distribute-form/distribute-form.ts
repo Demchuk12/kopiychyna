@@ -2,11 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   signal,
-  untracked,
 } from '@angular/core';
 import {
   EnvelopeIcon,
@@ -72,7 +70,6 @@ export class DistributeForm {
   protected readonly lines = signal<Record<string, LineText>>({});
   protected readonly error = signal('');
   protected readonly busy = this.action.busy;
-  private autoApplied = false;
 
   protected readonly incomeSymbol = computed(() => this.symbol(this.income().currency));
 
@@ -94,19 +91,6 @@ export class DistributeForm {
     [...this.parsed().values()].reduce((sum, line) => sum + (line.from ?? 0), 0),
   );
   protected readonly left = computed(() => this.remaining() - this.used());
-
-  constructor() {
-    // A first visit starts from the first template: usually the salary split.
-    effect(() => {
-      const first = this.templates()[0];
-      if (!first) return;
-      untracked(() => {
-        if (this.autoApplied) return;
-        this.autoApplied = true;
-        this.apply(first.id);
-      });
-    });
-  }
 
   protected symbol(currency: string): string {
     return currencySymbol(currency, this.i18n.locale());
