@@ -37,10 +37,15 @@ export class DistributePage {
   protected readonly money = injectMoneyFormat();
 
   /** Route parameter. */
-  readonly incomeId = input.required<string>();
+  readonly incomeId = input('');
+  readonly poolCurrency = input('');
 
   protected readonly income = computed(() => this.ledger.income(this.incomeId()));
   protected readonly remaining = computed(() => this.ledger.remaining().get(this.incomeId()) ?? 0);
+  protected readonly poolRemaining = computed(
+    () =>
+      this.ledger.unallocated().find(({ currency }) => currency === this.poolCurrency())?.amount ?? 0,
+  );
   protected readonly entry = computed<ActivityEntry | null>(() => {
     const income = this.income();
     return income

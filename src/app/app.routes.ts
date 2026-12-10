@@ -43,6 +43,11 @@ export const routes: Routes = [
         loadComponent: () => import('@pages/incomes').then((m) => m.IncomesPage),
       },
       {
+        path: 'incomes/distribute/:poolCurrency',
+        title: 'distribute',
+        loadComponent: () => import('@pages/distribute').then((m) => m.DistributePage),
+      },
+      {
         path: 'incomes/:incomeId',
         title: 'distribute',
         loadComponent: () => import('@pages/distribute').then((m) => m.DistributePage),

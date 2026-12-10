@@ -5,7 +5,7 @@ import type {
   AccountDraft,
   AccountTransfer,
   Allocation,
-  DistributionLine,
+  IncomeAllocationLine,
   Envelope,
   EnvelopeDraft,
   Expense,
@@ -397,8 +397,8 @@ export class LedgerApi {
   /** All lines in one statement: either the whole distribution is saved, or none of it. */
   async distribute(
     householdId: string,
-    income: Pick<Income, 'id' | 'currency'>,
-    lines: readonly DistributionLine[],
+    currency: string,
+    lines: readonly IncomeAllocationLine[],
     userId: string,
   ): Promise<void> {
     check(
@@ -406,10 +406,10 @@ export class LedgerApi {
         lines.map((line) => ({
           id: crypto.randomUUID(),
           household_id: householdId,
-          income_id: income.id,
+          income_id: line.incomeId,
           to_envelope_id: line.envelopeId,
           amount_from: line.amountFrom,
-          currency_from: income.currency,
+          currency_from: currency,
           amount_to: line.amountTo,
           created_by: userId,
         })),
