@@ -26,6 +26,10 @@
   white-space: nowrap;
 }
 
+vd-segmented {
+  flex-wrap: nowrap;
+}
+
 .value {
   grid-column: 2 / -1;
   font-variant-numeric: tabular-nums;
