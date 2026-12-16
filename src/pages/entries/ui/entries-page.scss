@@ -1,0 +1,28 @@
+:host {
+  display: grid;
+  gap: var(--vd-space-5);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--vd-text-2xl);
+}
+
+h2 {
+  margin: 0 0 var(--vd-space-2);
+  font-size: var(--vd-text-lg);
+}
+
+.filters {
+  display: grid;
+  gap: var(--vd-space-3);
+  justify-items: start;
+
+  vd-search-input {
+    inline-size: min(100%, 28rem);
+  }
+}
+
+.more {
+  justify-self: center;
+}

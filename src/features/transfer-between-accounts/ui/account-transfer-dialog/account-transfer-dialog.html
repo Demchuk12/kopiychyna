@@ -6,7 +6,7 @@
   @if (accounts().length < 2) {
     <p vdDialogBody>{{ t().tooFew }}</p>
   } @else {
-    <form vdDialogBody class="form" (submit)="save($event)">
+    <form vdDialogBody class="form" novalidate (submit)="save($event)">
       <vd-field [label]="t().from">
         <vd-select [value]="source()" (valueChange)="setSource($event)" required>
           @for (a of accounts(); track a.id) {
@@ -36,6 +36,7 @@
       >
         <input
           vdInput
+          [invalid]="invalid()"
           name="amount"
           inputmode="decimal"
           autocomplete="off"

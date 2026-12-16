@@ -9,7 +9,9 @@ export const MESSAGES = defineMessages({
     fromIncome: (source: string) => `З доходу «${source}»`,
     transfer: (from: string, to: string) => `${from} → ${to}`,
     removed: 'видалений конверт',
-    by: (name: string) => `додав(ла) ${name}`,
+    actions: (name: string) => `Дії із записом: ${name}`,
+    edit: 'Змінити',
+    remove: 'Видалити',
   },
   en: {
     empty: 'No entries yet',
@@ -19,6 +21,8 @@ export const MESSAGES = defineMessages({
     fromIncome: (source: string) => `From income "${source}"`,
     transfer: (from: string, to: string) => `${from} → ${to}`,
     removed: 'deleted envelope',
-    by: (name: string) => `by ${name}`,
+    actions: (name: string) => `Entry actions: ${name}`,
+    edit: 'Edit',
+    remove: 'Delete',
   },
 });

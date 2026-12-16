@@ -1,0 +1,32 @@
+<button
+  vdButton
+  variant="ghost"
+  size="sm"
+  iconOnly
+  [vdMenuTrigger]="menu"
+  [attr.aria-label]="t().actions(name())"
+>
+  <vd-icon name="more-horizontal" />
+</button>
+<div vdMenu #menu="vdMenu">
+  @if (entry().kind !== 'allocation') {
+    <button vdMenuItem (click)="show('edit')">
+      <vd-icon name="pencil" />
+      {{ t().edit }}
+    </button>
+  }
+  <button vdMenuItem variant="danger" (click)="show('delete')">
+    <vd-icon name="trash" />
+    {{ t().remove }}
+  </button>
+</div>
+
+@if (dialog() === 'delete') {
+  <kp-delete-entry-dialog [entry]="entry()" [(open)]="open" (deleted)="deleted.emit()" />
+} @else if (dialog() === 'edit') {
+  @if (expense(); as e) {
+    <kp-expense-dialog [expense]="e" [(open)]="open" />
+  } @else if (income(); as i) {
+    <kp-income-dialog [income]="i" [(open)]="open" />
+  }
+}

@@ -7,7 +7,7 @@
   @if (targets().length === 0) {
     <p vdDialogBody>{{ t().noTargets }}</p>
   } @else {
-    <form vdDialogBody class="form" (submit)="save($event)">
+    <form vdDialogBody class="form" novalidate (submit)="save($event)">
       <vd-field [label]="t().to">
         <vd-select
           [value]="target()"
@@ -28,6 +28,7 @@
       >
         <input
           vdInput
+          [invalid]="invalid()"
           name="amount"
           inputmode="decimal"
           autocomplete="off"

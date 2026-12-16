@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { signedIn, signedOut, withHousehold, withoutHousehold } from './guards';
+import { leaveConfirmed, signedIn, signedOut, withHousehold, withoutHousehold } from './guards';
 
 /** A title is a key of the app's texts: see AppTitle. */
 export const routes: Routes = [
@@ -38,6 +38,11 @@ export const routes: Routes = [
         loadComponent: () => import('@pages/envelope').then((m) => m.EnvelopePage),
       },
       {
+        path: 'entries',
+        title: 'entries',
+        loadComponent: () => import('@pages/entries').then((m) => m.EntriesPage),
+      },
+      {
         path: 'incomes',
         title: 'incomes',
         loadComponent: () => import('@pages/incomes').then((m) => m.IncomesPage),
@@ -45,6 +50,7 @@ export const routes: Routes = [
       {
         path: 'incomes/:incomeId',
         title: 'distribute',
+        canDeactivate: [leaveConfirmed],
         loadComponent: () => import('@pages/distribute').then((m) => m.DistributePage),
       },
       {

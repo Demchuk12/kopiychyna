@@ -1,5 +1,10 @@
 export { ACCOUNT_ICONS, ACCOUNT_KINDS, ENVELOPE_ICONS } from './config/ledger.config';
-export { envelopeHistory, recentActivity, type ActivityEntry } from './lib/activity';
+export {
+  envelopeHistory,
+  householdActivity,
+  searchActivity,
+  type ActivityEntry,
+} from './lib/activity';
 export { percentTotal, planDistribution } from './lib/distribution';
 export { readLastAccount, writeLastAccount } from './lib/last-account';
 export { periodPlan, type PeriodPlan, type PlanRow } from './lib/plan';

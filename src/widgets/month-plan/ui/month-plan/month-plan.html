@@ -1,16 +1,8 @@
 @let p = plan();
 <section vdCard class="plan" aria-labelledby="kp-plan-title">
-  <div class="head">
-    <div>
-      <h2 id="kp-plan-title" class="title">{{ t().title(oneMonth()) }}</h2>
-      <p class="muted">{{ t().caption(periodLabel()) }}</p>
-    </div>
-    @if (compact()) {
-      <a vdButton variant="ghost" size="sm" routerLink="/reports">
-        {{ t().reports }}
-        <vd-icon slot="end" name="chevron-right" />
-      </a>
-    }
+  <div>
+    <h2 id="kp-plan-title" class="title">{{ t().title(oneMonth()) }}</h2>
+    <p class="muted">{{ t().caption(periodLabel()) }}</p>
   </div>
 
   @if (p.planned === 0) {
@@ -44,7 +36,7 @@
     </dl>
 
     <ul class="rows" role="list">
-      @for (row of rows(); track row.envelope.id) {
+      @for (row of p.rows; track row.envelope.id) {
         <li class="row" [attr.data-over]="over(row) || null">
           <div class="line">
             <span class="name">{{ row.envelope.name }}</span>
@@ -68,7 +60,7 @@
               [attr.aria-label]="t().used(row.envelope.name)"
             ></progress>
             <div class="line fact">
-              <span>{{ t().fact(money(row.spent), percent(row.spentShare)) }}</span>
+              <span>{{ t().fact(money(row.spent), percent(row.used)) }}</span>
               @if (over(row)) {
                 <span class="danger">{{ t().over(money(row.spent - row.planned)) }}</span>
               } @else {
@@ -79,10 +71,5 @@
         </li>
       }
     </ul>
-    @if (hidden() > 0) {
-      <a vdButton variant="ghost" size="sm" class="more" routerLink="/reports">
-        {{ t().more(hidden()) }}
-      </a>
-    }
   }
 </section>

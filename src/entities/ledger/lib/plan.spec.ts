@@ -68,14 +68,12 @@ describe('periodPlan', () => {
     expect(plan.spent).toBe(4_950);
   });
 
-  it('puts plan and fact side by side, as shares of the same plan', () => {
-    expect(
-      plan.rows.map((r) => [r.envelope.id, r.planned, r.spent, r.plannedShare, r.spentShare]),
-    ).toEqual([
-      ['food', 4_000, 4_400, 0.5, 0.55],
-      ['cushion', 3_000, 0, 0.375, 0],
-      ['fun', 1_000, 250, 0.125, 0.03125],
-      ['taxi', 0, 300, 0, 0.0375],
+  it('puts plan and fact side by side, with each envelope’s share of the plan', () => {
+    expect(plan.rows.map((r) => [r.envelope.id, r.planned, r.spent, r.plannedShare])).toEqual([
+      ['food', 4_000, 4_400, 0.5],
+      ['cushion', 3_000, 0, 0.375],
+      ['fun', 1_000, 250, 0.125],
+      ['taxi', 0, 300, 0],
     ]);
   });
 

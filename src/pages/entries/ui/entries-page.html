@@ -1,0 +1,44 @@
+<h1>{{ t().title }}</h1>
+
+@if (empty()) {
+  <kp-activity-list [entries]="[]" />
+} @else {
+  <div class="filters" role="search">
+    <vd-search-input>
+      <input
+        vdSearchInput
+        type="search"
+        [attr.aria-label]="t().search"
+        [placeholder]="t().placeholder"
+        (input)="query.set($any($event.target).value)"
+        (cleared)="query.set('')"
+      />
+    </vd-search-input>
+    <vd-segmented
+      size="sm"
+      [attr.aria-label]="t().kind"
+      [value]="kind()"
+      (valueChange)="setKind($event)"
+    >
+      @for (kind of kinds; track kind) {
+        <vd-segment [value]="kind">{{ t().kinds[kind] }}</vd-segment>
+      }
+    </vd-segmented>
+  </div>
+
+  @for (group of months(); track group.month) {
+    <section [attr.aria-labelledby]="'kp-entries-' + group.month">
+      <h2 [id]="'kp-entries-' + group.month">{{ group.label }}</h2>
+      <kp-activity-list [entries]="group.entries" />
+    </section>
+  } @empty {
+    <div vdEmptyState icon="search">
+      <p vdEmptyStateTitle>{{ t().notFound }}</p>
+      <p vdEmptyStateDescription>{{ t().notFoundText }}</p>
+    </div>
+  }
+
+  @if (hasMore()) {
+    <button vdButton class="more" (click)="showMore()">{{ t().more }}</button>
+  }
+}

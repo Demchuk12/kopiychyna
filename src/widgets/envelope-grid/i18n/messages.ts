@@ -17,6 +17,6 @@ export const MESSAGES = defineMessages({
     addSpending: 'Add a spending envelope',
     addSaving: 'Add a savings envelope',
     empty: 'No envelopes yet',
-    emptyText: 'An envelope is a job for money: groceries, utilities, a vacation.',
+    emptyText: 'An envelope says what money is for: groceries, utilities, a vacation.',
   },
 });

@@ -6,6 +6,7 @@
 
 .card {
   display: grid;
+  align-content: start;
   gap: var(--vd-space-2);
   block-size: 100%;
   box-sizing: border-box;

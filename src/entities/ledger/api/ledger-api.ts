@@ -390,6 +390,22 @@ export class LedgerApi {
     );
   }
 
+  async updateIncome(income: Omit<Income, 'createdBy' | 'createdAt'>): Promise<void> {
+    check(
+      await this.supabase
+        .from('incomes')
+        .update({
+          amount: income.amount,
+          currency: income.currency,
+          received_on: income.receivedOn,
+          source: income.source,
+          account_id: income.accountId,
+          note: income.note,
+        })
+        .eq('id', income.id),
+    );
+  }
+
   async deleteIncome(id: string): Promise<void> {
     check(await this.supabase.from('incomes').delete().eq('id', id));
   }
@@ -460,6 +476,21 @@ export class LedgerApi {
         note: expense.note,
         created_by: userId,
       }),
+    );
+  }
+
+  async updateExpense(expense: Omit<Expense, 'createdBy' | 'createdAt'>): Promise<void> {
+    check(
+      await this.supabase
+        .from('expenses')
+        .update({
+          envelope_id: expense.envelopeId,
+          amount: expense.amount,
+          spent_on: expense.spentOn,
+          account_id: expense.accountId,
+          note: expense.note,
+        })
+        .eq('id', expense.id),
     );
   }
 

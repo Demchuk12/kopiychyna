@@ -1,1 +1,1 @@
-export { DeleteEntryButton } from './ui/delete-entry-button/delete-entry-button';
+export { DeleteEntryDialog } from './ui/delete-entry-dialog/delete-entry-dialog';

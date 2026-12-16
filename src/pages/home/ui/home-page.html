@@ -1,19 +1,9 @@
 <header class="head">
   <h1>{{ t().hello(membership.me()?.displayName ?? '') }}</h1>
-  <div class="actions">
-    <a vdButton variant="ghost" routerLink="/recurring">
-      <vd-icon slot="start" name="refresh-cw" />
-      {{ t().recurring }}
-    </a>
-    <a vdButton variant="ghost" routerLink="/assistant">
-      <vd-icon slot="start" name="star" />
-      {{ t().assistant }}
-    </a>
-    <button vdButton (click)="addingIncome.set(true)">
-      <vd-icon slot="start" name="trending-up" />
-      {{ t().addIncome }}
-    </button>
-  </div>
+  <button vdButton (click)="addingIncome.set(true)">
+    <vd-icon slot="start" name="trending-up" />
+    {{ t().addIncome }}
+  </button>
 </header>
 
 <kp-install-card dismissible />
@@ -25,13 +15,17 @@
 <div class="columns">
   <kp-tips-panel class="tips" />
   <kp-envelope-grid class="envelopes" />
-  <kp-accounts-overview class="accounts" />
-  <kp-month-plan class="plan" compact [period]="month" />
-  <kp-month-breakdown class="breakdown" compact [period]="month" />
-  <section vdCard class="recent" aria-labelledby="kp-recent-title">
-    <h2 id="kp-recent-title" class="title">{{ t().recent }}</h2>
+  <section class="recent" aria-labelledby="kp-recent-title">
+    <div class="recent-head">
+      <h2 id="kp-recent-title" class="title">{{ t().recent }}</h2>
+      <a vdButton variant="ghost" size="sm" routerLink="/entries">
+        {{ t().all }}
+        <vd-icon slot="end" name="chevron-right" />
+      </a>
+    </div>
     <kp-activity-list [entries]="recent()" />
   </section>
+  <kp-accounts-overview class="accounts" />
 </div>
 
 <kp-income-dialog [(open)]="addingIncome" />

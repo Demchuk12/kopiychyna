@@ -7,6 +7,7 @@ import { injectMessages } from '@shared/i18n';
 import { VD_ALERT } from '@vadem/ui/alert';
 import { VdButton } from '@vadem/ui/button';
 import { VdIcon, type VdIconName } from '@vadem/ui/icon';
+import { VD_MENU } from '@vadem/ui/menu';
 import { VD_NAVIGATION_LIST } from '@vadem/ui/navigation-list';
 import { VdSkeleton } from '@vadem/ui/skeleton';
 import { MESSAGES } from '../../i18n/messages';
@@ -14,19 +15,28 @@ import { MESSAGES } from '../../i18n/messages';
 interface NavItem {
   path: string;
   icon: VdIconName;
-  key: 'home' | 'incomes' | 'accounts' | 'recurring' | 'assistant' | 'reports' | 'settings';
-  /** Whether the phone's tab bar shows it too; there it is reached from the overview. */
+  key:
+    | 'home'
+    | 'entries'
+    | 'incomes'
+    | 'accounts'
+    | 'recurring'
+    | 'assistant'
+    | 'reports'
+    | 'settings';
+  /** Whether the phone's tab bar shows it itself; the rest open from its "More". */
   tab: boolean;
 }
 
 const NAV: readonly NavItem[] = [
   { path: '/', icon: 'layout-dashboard', key: 'home', tab: true },
+  { path: '/entries', icon: 'activity', key: 'entries', tab: false },
   { path: '/incomes', icon: 'trending-up', key: 'incomes', tab: true },
   { path: '/accounts', icon: 'credit-card', key: 'accounts', tab: false },
   { path: '/recurring', icon: 'refresh-cw', key: 'recurring', tab: false },
   { path: '/assistant', icon: 'star', key: 'assistant', tab: false },
   { path: '/reports', icon: 'bar-chart', key: 'reports', tab: true },
-  { path: '/settings', icon: 'settings', key: 'settings', tab: true },
+  { path: '/settings', icon: 'settings', key: 'settings', tab: false },
 ];
 
 /**
@@ -42,6 +52,7 @@ const NAV: readonly NavItem[] = [
     VD_ALERT,
     VdButton,
     VdIcon,
+    VD_MENU,
     VD_NAVIGATION_LIST,
     VdSkeleton,
     ExpenseDialog,
@@ -56,6 +67,7 @@ export class MainLayout {
   protected readonly membership = inject(Membership);
   protected readonly nav = NAV;
   protected readonly tabs = NAV.filter((item) => item.tab);
+  protected readonly more = NAV.filter((item) => !item.tab);
   protected readonly adding = signal(false);
 
   constructor() {

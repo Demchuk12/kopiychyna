@@ -1,11 +1,4 @@
-import {
-  convert,
-  daysBetween,
-  monthOf,
-  monthsBetween,
-  shiftMonth,
-  type RateTable,
-} from '@shared/lib';
+import { convert, monthOf, monthsBetween, shiftMonth, type RateTable } from '@shared/lib';
 import type { EnvelopeWithBalance, Expense, Income } from '../model/ledger.types';
 import { monthlyTotals, savingsRate } from './reports';
 
@@ -14,8 +7,6 @@ export const SAVINGS_LOW = 0.1;
 export const SAVINGS_GOOD = 0.2;
 /** An emergency cushion should cover this many months of spending. */
 export const CUSHION_MONTHS = 3;
-/** Money waiting longer than this to be distributed is pointed out. */
-export const UNALLOCATED_DAYS = 3;
 /** This month's spending in an envelope this much above its usual is pointed out. */
 export const SPIKE_RATIO = 1.3;
 /** Months of history that make an envelope's "usual". */
@@ -31,14 +22,6 @@ export type Tip =
       deficit: number;
       currency: string;
       donorId: string | null;
-    }
-  | {
-      kind: 'unallocated';
-      tone: 'warning';
-      incomeId: string;
-      amount: number;
-      currency: string;
-      days: number;
     }
   | {
       kind: 'spike';
@@ -66,7 +49,6 @@ export interface TipInput {
   today: string;
   envelopes: readonly EnvelopeWithBalance[];
   incomes: readonly Income[];
-  remaining: ReadonlyMap<string, number>;
   expenses: readonly Expense[];
   baseCurrency: string;
   rates: RateTable;
@@ -79,7 +61,7 @@ const TONE_ORDER: Record<TipTone, number> = { warning: 0, info: 1, success: 2 };
  * interface words it in the reader's language.
  */
 export function buildTips(input: TipInput): Tip[] {
-  const { today, envelopes, incomes, remaining, expenses, baseCurrency: base, rates } = input;
+  const { today, envelopes, incomes, expenses, baseCurrency: base, rates } = input;
   const active = envelopes.filter((e) => !e.archived);
   const spending = active.filter((e) => e.kind === 'spending');
   const saving = active.filter((e) => e.kind === 'saving');
@@ -105,25 +87,11 @@ export function buildTips(input: TipInput): Tip[] {
     });
   }
 
-  // Money that came in days ago and still has no job.
-  for (const income of incomes) {
-    const left = remaining.get(income.id) ?? 0;
-    const days = daysBetween(income.receivedOn, today);
-    if (left > 0 && days > UNALLOCATED_DAYS) {
-      tips.push({
-        kind: 'unallocated',
-        tone: 'warning',
-        incomeId: income.id,
-        amount: left,
-        currency: income.currency,
-        days,
-      });
-    }
-  }
-
-  // An envelope already well past its usual month, before the month is even over.
+  // An envelope already well past its usual month, before the month is even over. One in the red
+  // has its tip above.
   const previous = Array.from({ length: USUAL_MONTHS }, (_, i) => shiftMonth(thisMonth, -(i + 1)));
   for (const envelope of spending) {
+    if (envelope.balance < 0) continue;
     const byMonth = new Map<string, number>();
     for (const expense of expenses) {
       if (expense.envelopeId !== envelope.id) continue;

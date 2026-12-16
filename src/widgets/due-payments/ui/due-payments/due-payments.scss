@@ -60,3 +60,11 @@
   gap: var(--vd-space-1);
   justify-content: end;
 }
+
+/* A phone has no room for both buttons beside the text. */
+@media (width < 40rem) {
+  .buttons {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+}

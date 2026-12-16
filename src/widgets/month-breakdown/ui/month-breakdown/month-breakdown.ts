@@ -1,23 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  booleanAttribute,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Ledger, incomeBySource, spendingByEnvelope } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { Rates } from '@shared/api';
 import { I18n, formatPeriod, injectMessages, injectMoneyFormat } from '@shared/i18n';
 import type { Period } from '@shared/lib';
-import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdDonutChart } from '@vadem/ui/chart';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
-import { VdIcon } from '@vadem/ui/icon';
 import { VdSegment, VdSegmented } from '@vadem/ui/segmented';
 import { MESSAGES } from '../../i18n/messages';
 
@@ -29,16 +18,7 @@ export type BreakdownKind = 'spending' | 'income';
  */
 @Component({
   selector: 'kp-month-breakdown',
-  imports: [
-    RouterLink,
-    VdButton,
-    VD_CARD,
-    VdDonutChart,
-    VD_EMPTY_STATE,
-    VdIcon,
-    VdSegment,
-    VdSegmented,
-  ],
+  imports: [VD_CARD, VdDonutChart, VD_EMPTY_STATE, VdSegment, VdSegmented],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './month-breakdown.scss',
   templateUrl: './month-breakdown.html',
@@ -53,8 +33,6 @@ export class MonthBreakdown {
 
   /** The days to show, e.g. a whole month. */
   readonly period = input.required<Period>();
-  /** On the overview: fewer slices and a link to the reports. */
-  readonly compact = input(false, { transform: booleanAttribute });
 
   protected readonly kind = signal<BreakdownKind>('spending');
   private readonly base = computed(() => this.membership.household()?.baseCurrency ?? 'UAH');

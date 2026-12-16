@@ -21,7 +21,7 @@
   inset-block-end: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
   padding-block-end: env(safe-area-inset-bottom);
   border-block-start: 1px solid var(--vd-color-border);
@@ -38,10 +38,26 @@
   font-size: var(--vd-text-xs);
   text-decoration: none;
 
-  &.active {
+  span {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &.active,
+  .active > & {
     color: var(--vd-color-text-accent);
     font-weight: var(--vd-weight-semibold);
   }
+}
+
+button.tab {
+  inline-size: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .fab {

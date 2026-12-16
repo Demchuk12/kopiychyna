@@ -1,6 +1,6 @@
 -- A household's books: membership, isolation between households, and the invariants of money.
 begin;
-select plan(24);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ann@test'),
@@ -131,6 +131,15 @@ select is((select balance from public.envelope_balances
            where envelope_id = '10000000-0000-0000-0000-000000000002'),
   10500::numeric, 'a transfer reaches the other envelope');
 
+-- Either partner corrects an entry ----------------------------------------------------------------
+
+select pg_temp.act_as('a');
+select isnt_empty($$update public.expenses set amount = 100000, note = 'Market' returning id$$,
+  'a member corrects the partner''s expense');
+select is((select balance from public.envelope_balances
+           where envelope_id = '10000000-0000-0000-0000-000000000001'),
+  459000::numeric, 'the envelope follows the corrected sum');
+
 -- Another household sees nothing ----------------------------------------------------------------
 
 select pg_temp.act_as('c');
@@ -146,6 +155,10 @@ select throws_ok(format($$
   '42501', null, 'nobody writes into a foreign household');
 select is_empty($$update public.envelopes set name = 'Mine' returning id$$,
   'foreign envelopes cannot be changed');
+select is_empty($$update public.expenses set amount = 1 returning id$$,
+  'foreign expenses cannot be changed');
+select is_empty($$update public.incomes set source = 'Mine' returning id$$,
+  'foreign incomes cannot be changed');
 
 reset role;
 set local role anon;

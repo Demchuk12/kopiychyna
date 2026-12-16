@@ -78,6 +78,20 @@
         <span>{{ t().nav[item.key] }}</span>
       </a>
     }
+    <div class="more" routerLinkActive="active">
+      <button type="button" class="tab" [vdMenuTrigger]="moreMenu">
+        <vd-icon name="more-horizontal" />
+        <span>{{ t().nav.more }}</span>
+      </button>
+      <div vdMenu #moreMenu="vdMenu">
+        @for (item of more; track item.path) {
+          <a vdMenuItem [routerLink]="item.path" routerLinkActive ariaCurrentWhenActive="page">
+            <vd-icon [name]="item.icon" />
+            {{ t().nav[item.key] }}
+          </a>
+        }
+      </div>
+    </div>
   </nav>
 </div>
 

@@ -11,7 +11,7 @@ export {
   shiftMonth,
   type Period,
 } from './dates';
-export { clearFields } from './forms';
+export { clearFields, fillFields } from './forms';
 export { InstallPrompt } from './install-prompt';
 export { readJson, removeKey, writeJson } from './local-storage';
 export { storedSetting, type StoredSetting } from './stored-setting';

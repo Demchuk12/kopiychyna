@@ -9,8 +9,6 @@ export interface PlanRow {
   spent: number;
   /** Share of the whole plan given to this envelope, 0..1; 0 when outside the plan. */
   plannedShare: number;
-  /** What was spent, as a share of the whole plan, so it reads beside `plannedShare`. */
-  spentShare: number;
   /** Spent as a share of this envelope's plan; null when nothing was planned for it. */
   used: number | null;
 }
@@ -78,7 +76,6 @@ export function periodPlan(
         planned: p,
         spent: s,
         plannedShare: share(p),
-        spentShare: share(s),
         used: p > 0 ? s / p : null,
       };
     })

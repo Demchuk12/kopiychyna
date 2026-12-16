@@ -62,6 +62,7 @@
         <vd-field [label]="t().target" [error]="targetError() ? t().targetInvalid : ''">
           <input
             vdInput
+            [invalid]="targetError()"
             name="target"
             inputmode="decimal"
             autocomplete="off"

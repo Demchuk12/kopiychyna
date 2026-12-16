@@ -7,7 +7,10 @@ test('the month plan shows how income was split and what was spent of it', async
   await createHousehold(page, 'Аня');
 
   const plan = page.locator('kp-month-plan');
+  await page.getByRole('link', { name: 'Звіти' }).first().click();
   await expect(plan).toContainText('За цей період дохід не розподіляли');
+
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
 
   // The starter template gives groceries 25%.
   await page.getByRole('button', { name: 'Додати дохід' }).click();
@@ -35,8 +38,8 @@ test('the month plan shows how income was split and what was spent of it', async
   await expect(plan).toContainText(/Розподілено\s*40\s000\s₴\s*100% доходу/);
   await expect(plan).toContainText(/Витрачено\s*12\s300\s₴\s*31% плану/);
   const groceries = plan.getByRole('listitem').filter({ hasText: 'Продукти' });
-  await expect(groceries).toContainText(/план 25% · 10\s000\s₴/);
-  await expect(groceries).toContainText(/витрачено 12\s000\s₴ · 30%/);
+  await expect(groceries).toContainText(/10\s000\s₴ · 25% плану/);
+  await expect(groceries).toContainText(/витрачено 12\s000\s₴ \(120%\)/);
   await expect(groceries).toContainText(/понад план на 2\s000\s₴/);
 
   const { violations } = await new AxeBuilder({ page }).include('kp-month-plan').analyze();

@@ -1,12 +1,12 @@
 @let f = figures();
-<div class="stats">
-  <div vdCard class="stat main">
+<div vdCard class="stats">
+  <div class="main">
     <vd-stat [label]="t().inEnvelopes" [value]="f.inEnvelopes" [caption]="f.saved" />
   </div>
-  <div vdCard class="stat">
+  <div>
     <vd-stat [label]="t().spent" [value]="f.spent" [caption]="f.caption" size="sm" />
   </div>
-  <div vdCard class="stat">
+  <div>
     <vd-stat [label]="t().income" [value]="f.income" [caption]="f.caption" size="sm" />
   </div>
 </div>

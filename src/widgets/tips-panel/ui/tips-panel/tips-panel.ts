@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Ledger, buildTips, type Tip } from '@entities/ledger';
 import { Membership } from '@entities/session';
@@ -16,6 +16,9 @@ interface TipView {
 }
 
 const VARIANTS = { warning: 'warning', info: 'info', success: 'success' } as const;
+
+/** Tips shown before "more": the most urgent come first. */
+const SHOWN = 3;
 
 /** The rules' findings in words, each with the one step that addresses it. */
 @Component({
@@ -42,7 +45,6 @@ export class TipsPanel {
       today: localDate(),
       envelopes,
       incomes: this.ledger.incomes(),
-      remaining: this.ledger.remaining(),
       expenses: this.ledger.expenses(),
       baseCurrency: this.membership.household()?.baseCurrency ?? 'UAH',
       rates: this.rates.table(),
@@ -63,12 +65,6 @@ export class TipsPanel {
                   query: { transferTo: tip.envelopeId },
                 }
               : null,
-          };
-        case 'unallocated':
-          return {
-            tip,
-            text: t.unallocated(this.money(tip.amount, tip.currency), tip.days),
-            action: { label: t.distribute, link: ['/incomes', tip.incomeId] },
           };
         case 'spike':
           return {
@@ -110,4 +106,10 @@ export class TipsPanel {
       }
     });
   });
+
+  protected readonly expanded = signal(false);
+  protected readonly shown = computed(() =>
+    this.expanded() ? this.tips() : this.tips().slice(0, SHOWN),
+  );
+  protected readonly hidden = computed(() => this.tips().length - this.shown().length);
 }

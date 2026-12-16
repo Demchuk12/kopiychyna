@@ -20,7 +20,7 @@
               · {{ row.note }}
             }
             @if (row.author) {
-              · {{ t().by(row.author) }}
+              · {{ row.author }}
             }
           </span>
         </div>
@@ -32,7 +32,7 @@
           }
           {{ row.amount }}
         </span>
-        <kp-delete-entry-button [entry]="row.entry" />
+        <kp-entry-menu [entry]="row.entry" [name]="row.title" />
       </li>
     }
   </ul>

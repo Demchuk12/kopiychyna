@@ -1,4 +1,4 @@
-import type { Allocation, Expense, Income } from '../model/ledger.types';
+import type { Allocation, Envelope, Expense, Income } from '../model/ledger.types';
 
 /** One line of history, as an envelope or the household sees it. */
 export type ActivityEntry =
@@ -40,14 +40,13 @@ export function envelopeHistory(
 }
 
 /**
- * The household's recent incomes, expenses and transfers, newest first. Distributions are left
+ * The household's incomes, expenses and transfers, newest first. Distributions are left
  * out: they repeat their income line by line.
  */
-export function recentActivity(
+export function householdActivity(
   incomes: readonly Income[],
   allocations: readonly Allocation[],
   expenses: readonly Expense[],
-  limit: number,
 ): ActivityEntry[] {
   return [
     ...incomes.map((income): ActivityEntry => ({
@@ -59,7 +58,38 @@ export function recentActivity(
     })),
     ...expenses.map(ofExpense),
     ...allocations.filter((a) => a.fromEnvelopeId !== null).map(ofAllocation),
-  ]
-    .sort(newestFirst)
-    .slice(0, limit);
+  ].sort(newestFirst);
+}
+
+/**
+ * Entries whose envelope, source, note or sum contains every word of the query. A sum is matched
+ * without spaces, with a comma or a dot: "1250,5".
+ */
+export function searchActivity(
+  entries: readonly ActivityEntry[],
+  query: string,
+  envelopes: readonly Envelope[],
+): ActivityEntry[] {
+  const words = query.toLocaleLowerCase().replaceAll(',', '.').split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [...entries];
+  const names = new Map(envelopes.map((e) => [e.id, e.name]));
+  const nameOf = (id: string | null) => (id && names.get(id)) ?? '';
+  const textOf = (entry: ActivityEntry): string => {
+    const parts =
+      entry.kind === 'income'
+        ? [entry.income.source, entry.income.note, entry.income.amount / 100]
+        : entry.kind === 'expense'
+          ? [nameOf(entry.expense.envelopeId), entry.expense.note, entry.expense.amount / 100]
+          : [
+              nameOf(entry.allocation.fromEnvelopeId),
+              nameOf(entry.allocation.toEnvelopeId),
+              entry.allocation.note,
+              entry.allocation.amountTo / 100,
+            ];
+    return parts.join('\n').toLocaleLowerCase().replaceAll(',', '.');
+  };
+  return entries.filter((entry) => {
+    const text = textOf(entry);
+    return words.every((word) => text.includes(word));
+  });
 }
