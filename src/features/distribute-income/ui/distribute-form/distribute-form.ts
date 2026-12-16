@@ -1,20 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import {
   EnvelopeIcon,
   Ledger,
   planDistribution,
   type DistributionLine,
   type EnvelopeWithBalance,
-  type Income,
 } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { Rates, apiAction } from '@shared/api';
@@ -62,7 +52,8 @@ export class DistributeForm {
   protected readonly money = injectMoneyFormat();
   private readonly action = apiAction();
 
-  readonly income = input.required<Income>();
+  readonly incomeId = input<string>();
+  readonly currency = input.required<string>();
   /** What is still to distribute, in the income's currency. */
   readonly remaining = input.required<number>();
 
@@ -71,12 +62,11 @@ export class DistributeForm {
   protected readonly template = signal(MANUAL);
   protected readonly lines = signal<Record<string, LineText>>({});
   protected readonly error = signal('');
-  protected readonly busy = this.action.busy;
+  readonly busy = this.action.busy;
   /** Sums typed by hand and not saved yet; a template's own sums cost nothing to lose. */
   readonly dirty = signal(false);
-  private autoApplied = false;
 
-  protected readonly incomeSymbol = computed(() => this.symbol(this.income().currency));
+  protected readonly incomeSymbol = computed(() => this.symbol(this.currency()));
 
   /** The typed lines as numbers; null where a sum does not parse. */
   private readonly parsed = computed(() => {
@@ -97,25 +87,12 @@ export class DistributeForm {
   );
   protected readonly left = computed(() => this.remaining() - this.used());
 
-  constructor() {
-    // A first visit starts from the first template: usually the salary split.
-    effect(() => {
-      const first = this.templates()[0];
-      if (!first) return;
-      untracked(() => {
-        if (this.autoApplied) return;
-        this.autoApplied = true;
-        this.apply(first.id);
-      });
-    });
-  }
-
   protected symbol(currency: string): string {
     return currencySymbol(currency, this.i18n.locale());
   }
 
   protected foreign(envelope: EnvelopeWithBalance): boolean {
-    return envelope.currency !== this.income().currency;
+    return envelope.currency !== this.currency();
   }
 
   protected lineOf(id: string): LineText {
@@ -134,7 +111,7 @@ export class DistributeForm {
     this.template.set(templateId);
     const plan = planDistribution({
       amount: this.remaining(),
-      currency: this.income().currency,
+      currency: this.currency(),
       template,
       envelopes: this.envelopes(),
       baseCurrency: this.membership.household()?.baseCurrency ?? 'UAH',
@@ -190,13 +167,14 @@ export class DistributeForm {
     const value =
       amount === null
         ? null
-        : convert(amount, this.income().currency, envelope.currency, this.rates.table());
+        : convert(amount, this.currency(), envelope.currency, this.rates.table());
     return value ? moneyInputValue(value, this.i18n.locale()) : '';
   }
 
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    const income = this.income();
+    const incomeId = this.incomeId();
+    const currency = this.currency();
     const lines: DistributionLine[] = [];
     for (const envelope of this.envelopes()) {
       const line = this.parsed().get(envelope.id);
@@ -210,9 +188,13 @@ export class DistributeForm {
     if (lines.length === 0 || this.left() < 0) return;
     this.error.set('');
 
-    const ok = await this.action.run(() => this.ledger.distribute(income, lines), {
-      errorTitle: this.t().failed,
-    });
+    const ok = await this.action.run(
+      () =>
+        incomeId
+          ? this.ledger.distribute({ id: incomeId, currency }, lines)
+          : this.ledger.distributeAvailable(currency, lines),
+      { errorTitle: this.t().failed },
+    );
     if (!ok) return;
     this.toaster.success(this.t().saved);
     this.clear();

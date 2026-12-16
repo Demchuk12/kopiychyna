@@ -15,6 +15,8 @@ export const MESSAGES = defineMessages({
       invalid_currency: 'Оберіть валюту.',
       invite_invalid: 'Запрошення недійсне: його вже використали або минув термін.',
       over_allocated: 'Не можна розподілити більше, ніж надійшло.',
+      distribution_conversion_too_small:
+        'Сума після обміну замала для розподілу з кількох надходжень.',
       currency_mismatch: 'Валюта не збігається з валютою джерела.',
       currency_locked: 'Валюту не можна змінити: через конверт чи рахунок уже проходили гроші.',
       invalid_owner: 'Власником рахунку може бути лише учасник бюджету.',
@@ -43,6 +45,8 @@ export const MESSAGES = defineMessages({
       invalid_currency: 'Choose a currency.',
       invite_invalid: 'This invite is no longer valid: it was used or has expired.',
       over_allocated: 'You cannot distribute more than came in.',
+      distribution_conversion_too_small:
+        'The converted amount is too small to split across multiple incomes.',
       currency_mismatch: "The currency does not match the source's currency.",
       currency_locked:
         'The currency cannot change: money has already moved through this envelope or account.',

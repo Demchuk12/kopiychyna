@@ -68,16 +68,24 @@ test('an income is corrected, but not below what is in envelopes', async ({ brow
   await page.getByRole('button', { name: 'Додати дохід' }).click();
   let dialog = page.getByRole('dialog');
   await dialog.getByLabel('Сума').fill('1000');
-  await dialog.getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await dialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
   await expect(dialog.getByText('Вкажіть, звідки гроші.')).toBeVisible();
   await dialog.getByLabel('Джерело').fill('Премія');
-  await dialog.getByRole('button', { name: 'Зберегти й розподілити' }).click();
+  await dialog.getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  // The shared distribution asks before dropping typed sums too.
+  const leave = page.getByRole('alertdialog', { name: 'Вийти без збереження?' });
+  await page.getByRole('link', { name: 'Розподілити', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Продукти, ₴' }).fill('5');
+  await page.getByRole('link', { name: 'До доходів' }).click();
+  await leave.getByRole('button', { name: 'Вийти' }).click();
+  await page.getByRole('link', { name: 'Премія', exact: true }).click();
   await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
 
   // Typed sums are not lost by a stray tap.
   await page.getByRole('textbox', { name: 'Продукти, ₴' }).fill('100');
   await page.getByRole('link', { name: 'Огляд' }).first().click();
-  const leave = page.getByRole('alertdialog', { name: 'Вийти без збереження?' });
   await leave.getByRole('button', { name: 'Залишитися' }).click();
   await expect(page.getByRole('textbox', { name: 'Продукти, ₴' })).toHaveValue('100');
   await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
