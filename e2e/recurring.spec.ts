@@ -65,6 +65,24 @@ test('a recurring payment is announced on its day and recorded only when confirm
   );
 });
 
+test('an overdue payment says so in the list', async ({ browser }) => {
+  const page = await signUp(browser, 'Overdue');
+  await createHousehold(page, 'Аня');
+  await page.goto('/recurring');
+  await page.getByRole('button', { name: 'Додати платіж' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Назва').fill('Оренда');
+  await dialog.getByLabel('Звична сума, ₴').fill('14 000');
+  const date = dialog.locator('vd-date-picker input').first();
+  await date.fill('01.12.2025');
+  await date.press('Tab');
+  await dialog.getByRole('button', { name: 'Зберегти' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Оренда' })).toContainText(
+    'прострочено з 1 грудня',
+  );
+});
+
 test('a payment can be skipped this time', async ({ browser }) => {
   const page = await signUp(browser, 'Skip');
   await createHousehold(page, 'Аня');

@@ -18,6 +18,7 @@ import {
 } from '@shared/i18n';
 import { convert } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
+import { VD_CARD } from '@vadem/ui/card';
 import { VdField } from '@vadem/ui/field';
 import { VdInput } from '@vadem/ui/input';
 import { VdOption, VdSelect } from '@vadem/ui/select';
@@ -37,7 +38,7 @@ const MANUAL = '';
 /** Gives each part of an income its envelope: from a template, by hand, or both. */
 @Component({
   selector: 'kp-distribute-form',
-  imports: [EnvelopeIcon, VdButton, VdField, VdInput, VdSelect, VdOption],
+  imports: [EnvelopeIcon, VdButton, VD_CARD, VdField, VdInput, VdSelect, VdOption],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './distribute-form.scss',
   templateUrl: './distribute-form.html',
@@ -61,6 +62,11 @@ export class DistributeForm {
   protected readonly envelopes = this.ledger.activeEnvelopes;
   protected readonly template = signal(MANUAL);
   protected readonly lines = signal<Record<string, LineText>>({});
+  /**
+   * The envelope last worked on: only its line offers "the rest". It outlives the focus, because
+   * Safari takes the focus away before a click on the button arrives.
+   */
+  protected readonly active = signal<string | null>(null);
   protected readonly error = signal('');
   readonly busy = this.action.busy;
   /** Sums typed by hand and not saved yet; a template's own sums cost nothing to lose. */

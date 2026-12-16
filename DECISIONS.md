@@ -198,3 +198,11 @@ Colours: neutrals are nearly grey and the page lighter, so copper is left to act
 current section. Bars are ink, red when there is trouble. Red is for a minus or a missed date,
 green for money coming in; filled warning panels are gone from the overview, where ochre next to
 copper read as one brown. An envelope's own hue stays in its icon and in the ring on Reports.
+
+## D22 — A distribution line is one row; "the rest" belongs to the line in hand
+
+On a phone a line is the envelope with its sum beside it. "Решту сюди" shows only in the line last
+worked on: in every line it was seven equal buttons for one rare step. The line is remembered
+instead of styled by `:focus-within`, because Safari moves the focus away before the click arrives
+and the button would vanish under the finger. The bar at the bottom covers the list, so on a phone
+it keeps to what is left and saving; clearing sits by the template.

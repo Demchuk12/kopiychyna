@@ -37,9 +37,19 @@ test('an overspent envelope asks for attention, and a transfer covers it', async
   await expect(page).toHaveURL(/\/incomes\/[0-9a-f-]{36}$/);
   const distribution = page.locator('kp-distribute-form');
   await expect(distribution.getByText('Залишок: 1 000 ₴')).toBeVisible();
-  await expect(distribution.getByRole('button', { name: 'Зберегти розподіл' })).toBeDisabled();
-  await distribution.getByRole('textbox', { name: 'Кафе й розваги, ₴' }).fill('1000');
-  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await expect(distribution.getByRole('button', { name: 'Зберегти', exact: true })).toBeDisabled();
+  // Only the line in hand offers the rest.
+  const rest = distribution.getByRole('button', { name: 'Решту сюди' });
+  await expect(rest).toHaveCount(0);
+  await distribution.getByRole('textbox', { name: 'Продукти, ₴' }).fill('400');
+  await distribution.getByRole('textbox', { name: 'Кафе й розваги, ₴' }).click();
+  await expect(rest).toHaveCount(1);
+  await rest.click();
+  const cafe = distribution.getByRole('textbox', { name: 'Кафе й розваги, ₴' });
+  await expect(cafe).toHaveValue('600');
+  await distribution.getByRole('textbox', { name: 'Продукти, ₴' }).fill('');
+  await cafe.fill('1000');
+  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
   await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
 
   // The row now proposes the envelope with money; follow it.
@@ -87,7 +97,7 @@ test('dollars go into a dollar envelope at the rate actually paid', async ({ bro
   const received = page.getByRole('textbox', { name: 'Долари отримає, $' });
   await expect(received).toHaveValue('205');
   await received.fill('200');
-  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
   await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
 
   await page.getByRole('link', { name: 'Огляд' }).first().click();
@@ -113,14 +123,14 @@ test('available funds include the remaining balances of multiple incomes', async
 
   await page.getByRole('link', { name: 'Подарунок', exact: true }).click();
   await page.getByRole('textbox', { name: 'Транспорт, ₴' }).fill('100');
-  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
   await expect(page.getByText('Залишок: 500 ₴')).toBeVisible();
 
   await page.getByRole('link', { name: 'До доходів' }).click();
   await page.getByRole('link', { name: 'Розподілити доступні 900 ₴' }).click();
   await expect(page.getByText('Залишок: 900 ₴')).toBeVisible();
   await page.getByRole('textbox', { name: 'Продукти, ₴' }).fill('900');
-  await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
+  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
   await expect(page.locator('kp-distribute-form')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'До доходів' }).click();

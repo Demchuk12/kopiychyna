@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Ledger, type RecurringPayment } from '@entities/ledger';
 import { RecurringDialog } from '@features/edit-recurring';
 import { I18n, injectMessages, injectMoneyFormat } from '@shared/i18n';
+import { localDate } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
@@ -35,8 +36,13 @@ export class RecurringPage {
     return this.ledger.envelope(payment.envelopeId ?? '')?.name ?? '';
   }
 
+  protected overdue(payment: RecurringPayment): boolean {
+    return payment.nextDue < localDate();
+  }
+
   protected next(payment: RecurringPayment): string {
-    return this.t().next(this.days().format(new Date(`${payment.nextDue}T12:00:00`)));
+    const date = this.days().format(new Date(`${payment.nextDue}T12:00:00`));
+    return this.overdue(payment) ? this.t().overdue(date) : this.t().next(date);
   }
 
   protected add(): void {

@@ -10,6 +10,7 @@ export const MESSAGES = defineMessages({
     income: 'Дохід',
     frequencies: { weekly: 'щотижня', monthly: 'щомісяця', yearly: 'щороку' },
     next: (date: string) => `наступний ${date}`,
+    overdue: (date: string) => `прострочено з ${date}`,
     edit: (name: string) => `Змінити «${name}»`,
   },
   en: {
@@ -21,6 +22,7 @@ export const MESSAGES = defineMessages({
     income: 'Income',
     frequencies: { weekly: 'every week', monthly: 'every month', yearly: 'every year' },
     next: (date: string) => `next on ${date}`,
+    overdue: (date: string) => `overdue since ${date}`,
     edit: (name: string) => `Edit "${name}"`,
   },
 });
