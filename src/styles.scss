@@ -1,12 +1,8 @@
 @import '@vadem/ui/styles.css';
 
-/* The app's identity: warm copper, a coin's colour. It marks actions, so the page behind it stays
-   nearly neutral and lets white cards stand out. */
+/* Vadem's own Forest palette. The accent marks actions; the page is a step lighter than the
+   library's, so white cards stand out. */
 :root {
-  --vd-hue-accent: 55;
-  --vd-chroma-accent: 0.12;
-  --vd-hue-neutral: 55;
-  --vd-chroma-neutral: 0.005;
   --vd-color-bg: light-dark(var(--vd-neutral-50), var(--vd-neutral-975));
 }
 
