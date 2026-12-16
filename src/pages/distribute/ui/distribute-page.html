@@ -39,7 +39,7 @@
   @if (remaining() > 0) {
     <kp-distribute-form [incomeId]="inc.id" [currency]="inc.currency" [remaining]="remaining()" />
   } @else {
-    <div vdEmptyState icon="check-circle" size="sm">
+    <div vdEmptyState icon="check-circle" size="sm" class="finished">
       <p vdEmptyStateTitle>{{ t().done }}</p>
       <a vdButton routerLink="/">{{ t().home }}</a>
     </div>

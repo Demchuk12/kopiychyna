@@ -6,7 +6,7 @@
 } @else {
   <ul class="list" role="list">
     @for (row of rows(); track row.entry.kind + row.entry.id) {
-      <li class="row">
+      <li class="row" [animate.enter]="entering()">
         <kp-envelope-icon [icon]="row.icon" [hue]="row.hue" size="sm" />
         <div class="body">
           @if (row.link) {

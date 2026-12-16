@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EnvelopeIcon, Ledger, type ActivityEntry } from '@entities/ledger';
 import { Membership } from '@entities/session';
@@ -38,6 +47,18 @@ export class ActivityList {
   readonly entries = input.required<readonly ActivityEntry[]>();
   /** The envelope the list belongs to: its transfers read as in or out. */
   readonly envelopeId = input<string | null>(null);
+
+  /** Fades in a row that arrives while the list is on screen; for a list nothing filters. */
+  readonly revealNew = input(false, { transform: booleanAttribute });
+
+  private readonly shown = signal(false);
+  protected readonly entering = computed(() =>
+    this.revealNew() && this.shown() ? 'entering' : '',
+  );
+
+  constructor() {
+    afterNextRender(() => this.shown.set(true));
+  }
 
   private readonly dates = computed(
     () =>

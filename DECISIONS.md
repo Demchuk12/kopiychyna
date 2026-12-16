@@ -211,3 +211,12 @@ The owner chose it after seeing both on the real overview. The app sets no hue o
 follows Vadem's defaults; only the page background differs (D21). The coin in the favicon, the
 PWA icons and the notification icon is the same green (`#347848`, the light theme's action
 colour). Income is green too, but the success hue is mint, and a sum always has its sign.
+
+## D24 — Motion only where something would jump
+
+Three places besides page changes (D12). A settled row of "Потребує уваги" closes up in 200 ms, so
+the next button does not move under the finger; its height is animated from script, because CSS
+cannot animate from `auto` in Safari yet. A row that arrives in "Останні записи" fades in, but not
+the rows there on opening, and not in "Записи", where a filter would set them off while typing.
+"Дохід повністю розподілено" grows in with the page's own timing. Sums never count up: they are
+read, not watched. Under reduced motion everything is immediate.
