@@ -5,7 +5,7 @@
     <title>Копійчина</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#100e0c" />
+    <meta name="theme-color" content="#0d0f0d" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Копійчина" />
@@ -25,7 +25,7 @@
           : matchMedia('(prefers-color-scheme: light)').matches;
         if (light) {
           document.documentElement.dataset.theme = 'light';
-          document.querySelector('meta[name="theme-color"]').content = '#f8f6f6';
+          document.querySelector('meta[name="theme-color"]').content = '#f6f7f6';
         }
       } catch {
         // Without storage the app follows the default.

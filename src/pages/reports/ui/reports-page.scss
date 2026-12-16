@@ -38,6 +38,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--vd-space-2);
+
+  /* Vadem's accent text on the hover fill falls just under 4.5:1 on the page background. */
+  [aria-pressed='true'] {
+    --vd-button-fg-hover: var(--vd-color-text);
+  }
 }
 
 .range {

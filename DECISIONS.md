@@ -64,12 +64,11 @@ envelope in the red gets one tip, not a second about its usual month. Unit-teste
 The initial bundle is ~750 kB raw / ~160 kB transferred: Angular, supabase-js (auth is needed before
 the first route) and Vadem's full stylesheet. Acceptable for an installed PWA; pages are lazy.
 
-## D10 — Copper accent
+## D10 — Accent colour
 
-`--vd-hue-accent: 55` — a coin's warm copper, matching the name. The favicon and PWA icons are a
-copper coin with the hryvnia sign. Since Vadem 0.10 buttons are ink and neutrals are slate by
-default, so `data-primary="accent"` on `<html>` and the neutral knobs in `styles.scss` keep the copper
-look. How the copper and the neutrals are used since: D21.
+The first accent was a coin's copper (`--vd-hue-accent: 55`). Replaced by Vadem's Forest: D23.
+Since Vadem 0.10 buttons are ink by default, so `data-primary="accent"` on `<html>` keeps the main
+action in the accent.
 
 ## D11 — Accounts beside envelopes, not instead of them
 
@@ -182,7 +181,7 @@ sending. Transfers and distributions are only deleted and made again. The form i
 opening: a live reload must not undo what is being typed. Leaving a distribution with sums typed by
 hand asks first; sums a template filled in are not worth a question.
 
-## D21 — The overview answers "what can I spend" first; copper only marks actions
+## D21 — The overview answers "what can I spend" first; the accent only marks actions
 
 The large figure is what spending envelopes hold; savings are named beside it, because a sum that
 includes them invites spending them. Everything waiting for a person is one list, "Потребує
@@ -194,10 +193,9 @@ plan, in the envelope's own currency), or how far a goal has come. Money carried
 months is in the balance and not in the plan, so the bar turns red for a negative balance, not for
 going past the plan.
 
-Colours: neutrals are nearly grey and the page lighter, so copper is left to actions and the
+Colours: neutrals are nearly grey and the page lighter, so the accent is left to actions and the
 current section. Bars are ink, red when there is trouble. Red is for a minus or a missed date,
-green for money coming in; filled warning panels are gone from the overview, where ochre next to
-copper read as one brown. An envelope's own hue stays in its icon and in the ring on Reports.
+green for money coming in; filled warning panels are gone from the overview. An envelope's own hue stays in its icon and in the ring on Reports.
 
 ## D22 — A distribution line is one row; "the rest" belongs to the line in hand
 
@@ -206,3 +204,10 @@ worked on: in every line it was seven equal buttons for one rare step. The line 
 instead of styled by `:focus-within`, because Safari moves the focus away before the click arrives
 and the button would vanish under the finger. The bar at the bottom covers the list, so on a phone
 it keeps to what is left and saving; clearing sits by the template.
+
+## D23 — Forest, the library's own palette, instead of copper
+
+The owner chose it after seeing both on the real overview. The app sets no hue or chroma knobs and
+follows Vadem's defaults; only the page background differs (D21). The coin in the favicon, the
+PWA icons and the notification icon is the same green (`#347848`, the light theme's action
+colour). Income is green too, but the success hue is mint, and a sum always has its sign.

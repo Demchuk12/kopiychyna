@@ -8,7 +8,7 @@ export type ThemeName = (typeof THEMES)[number];
 const THEME_KEY = 'kp.theme';
 
 /** The browser's own bars, matched to the page's background. index.html repeats these too. */
-const BAR_COLORS: Record<ThemeName, string> = { dark: '#100e0c', light: '#f8f6f6' };
+const BAR_COLORS: Record<ThemeName, string> = { dark: '#0d0f0d', light: '#f6f7f6' };
 
 const isTheme = (value: unknown): value is ThemeName => THEMES.includes(value as ThemeName);
 
