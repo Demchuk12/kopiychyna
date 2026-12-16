@@ -62,7 +62,7 @@ export class DistributeForm {
   protected readonly template = signal(MANUAL);
   protected readonly lines = signal<Record<string, LineText>>({});
   protected readonly error = signal('');
-  protected readonly busy = this.action.busy;
+  readonly busy = this.action.busy;
   /** Sums typed by hand and not saved yet; a template's own sums cost nothing to lose. */
   readonly dirty = signal(false);
 

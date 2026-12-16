@@ -98,9 +98,9 @@ export class DistributePage {
     return (!!this.poolCurrency() || !!this.income()) && !!this.form()?.dirty();
   }
 
-  /** Asked by the router: typed sums are not dropped without a word. */
+  /** Asked by the router: typed sums are not dropped without a word; those being saved are safe. */
   canLeave(): boolean | Promise<boolean> {
-    if (!this.unsaved()) return true;
+    if (!this.unsaved() || this.form()?.busy()) return true;
     this.leaving.set(true);
     return new Promise((resolve) => (this.answer = resolve));
   }

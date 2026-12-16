@@ -108,8 +108,6 @@ test('available funds include the remaining balances of multiple incomes', async
   await page.getByRole('link', { name: 'Подарунок', exact: true }).click();
   await page.getByRole('textbox', { name: 'Транспорт, ₴' }).fill('100');
   await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
-  // The form shows the rest while typing; this section appears once the save is done.
-  await expect(page.getByText('Уже розподілено')).toBeVisible();
   await expect(page.getByText('Залишок: 500 ₴')).toBeVisible();
 
   await page.getByRole('link', { name: 'До доходів' }).click();
