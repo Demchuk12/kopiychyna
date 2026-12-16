@@ -1,6 +1,33 @@
 import { convert, inPeriod, type Period, type RateTable } from '@shared/lib';
 import type { Allocation, Envelope, Expense, Income } from '../model/ledger.types';
 
+/** What an envelope got from a period's incomes and spent in it, in its own currency. */
+export interface EnvelopeFigures {
+  planned: number;
+  spent: number;
+}
+
+export function figuresByEnvelope(
+  period: Period,
+  incomes: readonly Income[],
+  allocations: readonly Allocation[],
+  expenses: readonly Expense[],
+): Map<string, EnvelopeFigures> {
+  const ofPeriod = new Set(incomes.filter((i) => inPeriod(i.receivedOn, period)).map((i) => i.id));
+  const figures = new Map<string, EnvelopeFigures>();
+  const add = (id: string, planned: number, spent: number) => {
+    const now = figures.get(id) ?? { planned: 0, spent: 0 };
+    figures.set(id, { planned: now.planned + planned, spent: now.spent + spent });
+  };
+  for (const a of allocations) {
+    if (a.incomeId && ofPeriod.has(a.incomeId)) add(a.toEnvelopeId, a.amountTo, 0);
+  }
+  for (const x of expenses) {
+    if (inPeriod(x.spentOn, period)) add(x.envelopeId, 0, x.amount);
+  }
+  return figures;
+}
+
 export interface PlanRow {
   envelope: Envelope;
   /** What the period's incomes gave the envelope, base-currency minor units. */

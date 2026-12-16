@@ -1,7 +1,7 @@
 import { monthPeriod } from '@shared/lib';
 import type { Allocation } from '../model/ledger.types';
 import { RATES, envelope, expense, income } from './fixtures.spec-helpers';
-import { periodPlan } from './plan';
+import { figuresByEnvelope, periodPlan } from './plan';
 
 function allocation(
   incomeId: string | null,
@@ -90,5 +90,18 @@ describe('periodPlan', () => {
       spent: 0,
       rows: [],
     });
+  });
+});
+
+describe('figuresByEnvelope', () => {
+  it('counts what the month gave and took, in the envelope’s own currency', () => {
+    const given = { ...allocation('salary', 'dollars', 4_000), amountTo: 100 };
+    const figures = figuresByEnvelope(
+      monthPeriod('2026-11'),
+      [income('salary', 10_000, '2026-11-01'), income('october', 9_999, '2026-10-01')],
+      [given, allocation('october', 'dollars', 700), allocation(null, 'dollars', 50, 'USD', 'x')],
+      [expense('dollars', 30, '2026-11-05'), expense('dollars', 9, '2026-10-31')],
+    );
+    expect([...figures]).toEqual([['dollars', { planned: 100, spent: 30 }]]);
   });
 });

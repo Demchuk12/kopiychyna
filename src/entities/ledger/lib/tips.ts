@@ -16,14 +16,6 @@ export type TipTone = 'warning' | 'info' | 'success';
 
 export type Tip =
   | {
-      kind: 'overspent';
-      tone: 'warning';
-      envelopeId: string;
-      deficit: number;
-      currency: string;
-      donorId: string | null;
-    }
-  | {
       kind: 'spike';
       tone: 'warning';
       envelopeId: string;
@@ -54,6 +46,26 @@ export interface TipInput {
   rates: RateTable;
 }
 
+/** A spending envelope in the red, and the fullest one in its currency that could cover it. */
+export interface Overspent {
+  envelopeId: string;
+  deficit: number;
+  currency: string;
+  donorId: string | null;
+}
+
+export function overspentEnvelopes(envelopes: readonly EnvelopeWithBalance[]): Overspent[] {
+  const spending = envelopes.filter((e) => !e.archived && e.kind === 'spending');
+  return spending
+    .filter((e) => e.balance < 0)
+    .map(({ id, balance, currency }) => {
+      const donor = spending
+        .filter((e) => e.id !== id && e.currency === currency && e.balance >= -balance)
+        .sort((a, b) => b.balance - a.balance)[0];
+      return { envelopeId: id, deficit: -balance, currency, donorId: donor?.id ?? null };
+    });
+}
+
 const TONE_ORDER: Record<TipTone, number> = { warning: 0, info: 1, success: 2 };
 
 /**
@@ -68,27 +80,8 @@ export function buildTips(input: TipInput): Tip[] {
   const thisMonth = monthOf(today);
   const tips: Tip[] = [];
 
-  // An envelope in the red, and the fullest one in its currency that could cover it.
-  for (const envelope of spending) {
-    if (envelope.balance >= 0) continue;
-    const deficit = -envelope.balance;
-    const donor = spending
-      .filter(
-        (e) => e.id !== envelope.id && e.currency === envelope.currency && e.balance >= deficit,
-      )
-      .sort((a, b) => b.balance - a.balance)[0];
-    tips.push({
-      kind: 'overspent',
-      tone: 'warning',
-      envelopeId: envelope.id,
-      deficit,
-      currency: envelope.currency,
-      donorId: donor?.id ?? null,
-    });
-  }
-
   // An envelope already well past its usual month, before the month is even over. One in the red
-  // has its tip above.
+  // is already among what needs attention.
   const previous = Array.from({ length: USUAL_MONTHS }, (_, i) => shiftMonth(thisMonth, -(i + 1)));
   for (const envelope of spending) {
     if (envelope.balance < 0) continue;

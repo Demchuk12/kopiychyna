@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { createHousehold, envelopeCard, signUp } from './helpers';
+import { createHousehold, envelopeRow, signUp } from './helpers';
 
 async function addExpense(page: Page, sum: string, envelope: string, note: string) {
   await page.getByRole('button', { name: 'Додати витрату' }).first().click();
@@ -58,8 +58,8 @@ test('entries are found, corrected and deleted', async ({ browser }) => {
   await expect(rows).toHaveCount(1);
 
   await page.getByRole('link', { name: 'Огляд' }).first().click();
-  await expect(envelopeCard(page, 'Кафе й розваги')).toContainText('−250 ₴');
-  await expect(envelopeCard(page, 'Транспорт')).not.toContainText('−');
+  await expect(envelopeRow(page, 'Кафе й розваги')).toContainText('−250 ₴');
+  await expect(envelopeRow(page, 'Транспорт')).not.toContainText('−');
 });
 
 test('an income is corrected, but not below what is in envelopes', async ({ browser }) => {

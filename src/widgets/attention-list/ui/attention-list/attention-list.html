@@ -1,0 +1,66 @@
+@if (count() > 0) {
+  <section class="section" aria-labelledby="kp-attention-title">
+    <h2 id="kp-attention-title" class="title">{{ t().title }}</h2>
+    <ul vdCard class="list" role="list">
+      @if (unallocated(); as sum) {
+        <li class="item">
+          <div class="body">
+            <span class="name">{{ t().unallocated }}</span>
+            <span class="meta">{{ sum }}</span>
+          </div>
+          <a vdButton size="sm" [routerLink]="distributeLink()">{{ t().distribute }}</a>
+        </li>
+      }
+      @for (item of overspent(); track item.envelopeId) {
+        <li class="item">
+          <div class="body">
+            <span class="name">{{ name(item.envelopeId) }}</span>
+            <span class="meta">
+              <span class="danger">{{ t().overspent(money(item.deficit, item.currency)) }}</span>
+              @if (!item.donorId) {
+                · {{ t().overspentNoDonor }}
+              }
+            </span>
+          </div>
+          @if (item.donorId; as donor) {
+            <a
+              vdButton
+              size="sm"
+              [routerLink]="['/envelopes', donor]"
+              [queryParams]="{ transferTo: item.envelopeId }"
+              [attr.aria-label]="t().transferLabel(name(donor), name(item.envelopeId))"
+              >{{ t().transfer }}</a
+            >
+          }
+        </li>
+      }
+      @for (item of due(); track item.payment.id) {
+        @let p = item.payment;
+        <li class="item">
+          <div class="body">
+            <span class="name"
+              >{{ p.name }} · <span class="kp-money">{{ money(p.amount, p.currency) }}</span></span
+            >
+            <span class="meta"
+              >{{ where(p) }} ·
+              <span [class.danger]="item.status === 'overdue'">{{ when(item) }}</span></span
+            >
+          </div>
+          <span class="buttons">
+            <kp-skip-payment-button [payment]="p" />
+            <button
+              vdButton
+              size="sm"
+              [attr.aria-label]="t().recordLabel(p.name)"
+              (click)="record(p)"
+            >
+              {{ t().record }}
+            </button>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<kp-record-payment-dialog [payment]="chosen()" [(open)]="recording" />

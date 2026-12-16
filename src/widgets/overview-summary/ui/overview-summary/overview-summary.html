@@ -1,7 +1,7 @@
 @let f = figures();
 <div vdCard class="stats">
   <div class="main">
-    <vd-stat [label]="t().inEnvelopes" [value]="f.inEnvelopes" [caption]="f.saved" />
+    <vd-stat [label]="t().spendable" [value]="f.spendable" [caption]="f.saved" />
   </div>
   <div>
     <vd-stat [label]="t().spent" [value]="f.spent" [caption]="f.caption" size="sm" />
@@ -10,14 +10,3 @@
     <vd-stat [label]="t().income" [value]="f.income" [caption]="f.caption" size="sm" />
   </div>
 </div>
-
-@if (unallocated(); as sum) {
-  <section vdCard class="unallocated" aria-labelledby="kp-unallocated-title">
-    <div>
-      <h2 id="kp-unallocated-title" class="label">{{ t().unallocated }}</h2>
-      <p class="sum kp-money">{{ sum }}</p>
-      <p class="text">{{ t().unallocatedText }}</p>
-    </div>
-    <a vdButton variant="primary" [routerLink]="distributeLink()">{{ t().distribute }}</a>
-  </section>
-}

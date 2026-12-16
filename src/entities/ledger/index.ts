@@ -7,7 +7,13 @@ export {
 } from './lib/activity';
 export { percentTotal, planDistribution } from './lib/distribution';
 export { readLastAccount, writeLastAccount } from './lib/last-account';
-export { periodPlan, type PeriodPlan, type PlanRow } from './lib/plan';
+export {
+  figuresByEnvelope,
+  periodPlan,
+  type EnvelopeFigures,
+  type PeriodPlan,
+  type PlanRow,
+} from './lib/plan';
 export { duePayments, DUE_SOON_DAYS, type DuePayment, type DueStatus } from './lib/recurring';
 export {
   incomeBySource,
@@ -19,7 +25,14 @@ export {
   type MonthTotals,
   type SourceIncome,
 } from './lib/reports';
-export { buildTips, CUSHION_MONTHS, type Tip, type TipTone } from './lib/tips';
+export {
+  buildTips,
+  CUSHION_MONTHS,
+  overspentEnvelopes,
+  type Overspent,
+  type Tip,
+  type TipTone,
+} from './lib/tips';
 export { Ledger } from './model/ledger';
 export type {
   Account,
@@ -44,5 +57,5 @@ export type {
   TemplateItem,
 } from './model/ledger.types';
 export { AccountCard } from './ui/account-card/account-card';
-export { EnvelopeCard } from './ui/envelope-card/envelope-card';
+export { EnvelopeRow } from './ui/envelope-row/envelope-row';
 export { EnvelopeIcon } from './ui/envelope-icon/envelope-icon';

@@ -1,4 +1,4 @@
-import { buildTips, type TipInput } from './tips';
+import { buildTips, overspentEnvelopes, type TipInput } from './tips';
 import { RATES, envelope, expense, income } from './fixtures.spec-helpers';
 
 const base = (overrides: Partial<TipInput>): TipInput => ({
@@ -12,25 +12,34 @@ const base = (overrides: Partial<TipInput>): TipInput => ({
 });
 const kinds = (input: TipInput) => buildTips(input).map((tip) => tip.kind);
 
-describe('buildTips', () => {
-  it('suggests covering an overspent envelope from the fullest one', () => {
-    const tips = buildTips(
-      base({
-        envelopes: [
-          envelope('food', { balance: -500 }),
-          envelope('fun', { balance: 300 }),
-          envelope('car', { balance: 2000 }),
-        ],
-      }),
-    );
-    expect(tips[0]).toMatchObject({
-      kind: 'overspent',
-      envelopeId: 'food',
-      deficit: 500,
-      donorId: 'car',
-    });
+describe('overspentEnvelopes', () => {
+  it('suggests covering an envelope in the red from the fullest one', () => {
+    const envelopes = [
+      envelope('food', { balance: -500 }),
+      envelope('fun', { balance: 300 }),
+      envelope('car', { balance: 2000 }),
+    ];
+    expect(overspentEnvelopes(envelopes)).toEqual([
+      { envelopeId: 'food', deficit: 500, currency: 'UAH', donorId: 'car' },
+    ]);
   });
 
+  it('names no donor when none can cover it: too little, another currency, savings', () => {
+    const envelopes = [
+      envelope('food', { balance: -500 }),
+      envelope('fun', { balance: 300 }),
+      envelope('trip', { balance: 2000, currency: 'USD' }),
+      envelope('cushion', { balance: 9000, kind: 'saving' }),
+    ];
+    expect(overspentEnvelopes(envelopes)).toMatchObject([{ envelopeId: 'food', donorId: null }]);
+  });
+
+  it('leaves archived envelopes alone', () => {
+    expect(overspentEnvelopes([envelope('old', { balance: -1, archived: true })])).toEqual([]);
+  });
+});
+
+describe('buildTips', () => {
   it('notices an envelope well past its usual month', () => {
     const expenses = [
       expense('food', 1000, '2026-09-10'),
@@ -43,12 +52,11 @@ describe('buildTips', () => {
     );
   });
 
-  it('gives an overspent envelope one tip, not a second one about its usual month', () => {
+  it('says nothing of the usual month for an envelope already in the red', () => {
     const expenses = ['2026-10-10', '2026-11-10', '2026-12-05'].map((day, i) =>
       expense('food', 1000 + i * 500, day),
     );
     const tips = kinds(base({ envelopes: [envelope('food', { balance: -1 })], expenses }));
-    expect(tips).toContain('overspent');
     expect(tips).not.toContain('spike');
   });
 
@@ -90,9 +98,14 @@ describe('buildTips', () => {
 
   it('puts warnings first', () => {
     const envelopes = [
-      envelope('food', { balance: -1 }),
-      envelope('trip', { kind: 'saving', balance: 5, targetAmount: 5 }),
+      envelope('food'),
+      envelope('trip', { kind: 'saving', balance: 5_000, targetAmount: 5_000 }),
     ];
-    expect(kinds(base({ envelopes }))).toEqual(['overspent', 'goalReached']);
+    const expenses = [
+      expense('food', 1000, '2026-10-10'),
+      expense('food', 1000, '2026-11-10'),
+      expense('food', 1400, '2026-12-05'),
+    ];
+    expect(kinds(base({ envelopes, expenses }))).toEqual(['spike', 'goalReached']);
   });
 });

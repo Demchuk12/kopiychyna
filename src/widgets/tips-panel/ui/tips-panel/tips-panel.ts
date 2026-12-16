@@ -5,25 +5,26 @@ import { Membership } from '@entities/session';
 import { Rates } from '@shared/api';
 import { I18n, formatNumber, injectMessages, injectMoneyFormat } from '@shared/i18n';
 import { localDate } from '@shared/lib';
-import { VD_ALERT } from '@vadem/ui/alert';
 import { VdButton } from '@vadem/ui/button';
+import { VD_CARD } from '@vadem/ui/card';
+import { VdIcon } from '@vadem/ui/icon';
 import { MESSAGES } from '../../i18n/messages';
 
 interface TipView {
   tip: Tip;
   text: string;
-  action: { label: string; link: string[]; query?: Record<string, string> } | null;
+  action: { label: string; link: string[] } | null;
 }
 
-const VARIANTS = { warning: 'warning', info: 'info', success: 'success' } as const;
+const ICONS = { warning: 'alert-triangle', info: 'info', success: 'check-circle' } as const;
 
 /** Tips shown before "more": the most urgent come first. */
 const SHOWN = 3;
 
-/** The rules' findings in words, each with the one step that addresses it. */
+/** The rules' findings in words, to think over rather than act on. Renders nothing without them. */
 @Component({
   selector: 'kp-tips-panel',
-  imports: [RouterLink, VD_ALERT, VdButton],
+  imports: [RouterLink, VdButton, VD_CARD, VdIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './tips-panel.scss',
   templateUrl: './tips-panel.html',
@@ -35,7 +36,7 @@ export class TipsPanel {
   private readonly rates = inject(Rates);
   private readonly i18n = inject(I18n);
   private readonly money = injectMoneyFormat();
-  protected readonly variants = VARIANTS;
+  protected readonly icons = ICONS;
 
   protected readonly tips = computed<TipView[]>(() => {
     const t = this.t();
@@ -52,20 +53,6 @@ export class TipsPanel {
 
     return tips.map((tip): TipView => {
       switch (tip.kind) {
-        case 'overspent':
-          return {
-            tip,
-            text: `${t.overspent(name(tip.envelopeId), this.money(tip.deficit, tip.currency))} ${
-              tip.donorId ? t.overspentFix(name(tip.donorId)) : t.overspentNoDonor
-            }`,
-            action: tip.donorId
-              ? {
-                  label: t.transfer,
-                  link: ['/envelopes', tip.donorId],
-                  query: { transferTo: tip.envelopeId },
-                }
-              : null,
-          };
         case 'spike':
           return {
             tip,

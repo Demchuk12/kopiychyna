@@ -69,7 +69,7 @@ the first route) and Vadem's full stylesheet. Acceptable for an installed PWA; p
 `--vd-hue-accent: 55` — a coin's warm copper, matching the name. The favicon and PWA icons are a
 copper coin with the hryvnia sign. Since Vadem 0.10 buttons are ink and neutrals are slate by
 default, so `data-primary="accent"` on `<html>` and the neutral knobs in `styles.scss` keep the copper
-look.
+look. How the copper and the neutrals are used since: D21.
 
 ## D11 — Accounts beside envelopes, not instead of them
 
@@ -107,7 +107,7 @@ The assistant runs as the Supabase Edge Function `assistant`, which calls the Ge
 (`@google/genai`) with the key in the `GEMINI_API_KEY` secret; the model is `GEMINI_MODEL`
 (default `gemini-4-hydrogen`). The function builds its Supabase client from the caller's token,
 so the model reads only what RLS lets that person read. Its tools read the budget (state, a
-period summary, entries) and *propose* an expense, an income or a distribution; the function
+period summary, entries) and _propose_ an expense, an income or a distribution; the function
 validates a proposal (ids, currencies, what is left to distribute) and returns it, but never
 writes. The app shows each proposal as a card and saves it through the ledger only after
 "Confirm", so every database rule still applies and the entry names its real author. The function
@@ -151,11 +151,11 @@ frequency starts the schedule over from the new date. Deleting a payment keeps w
 Each device turns notifications on in Settings; its Web Push subscription is a row in
 `push_subscriptions` with the topics it wants (due recurring payments, an envelope going into
 the red, the partner's income) and its language. Only the person sees and removes their own
-devices, and signing out removes the current one. The database decides *when*: an `after insert`
+devices, and signing out removes the current one. The database decides _when_: an `after insert`
 trigger on expenses and incomes, and a pg_cron job at 06:00 and 07:00 UTC, post to the `notify`
 function through pg_net with a shared secret; its address and the secret live in Vault
 (`notify_url`, `notify_secret`), so without them (locally, in tests) nothing is sent. The
-function decides *what*: it reads with the service role, notifies about an expense only when it
+function decides _what_: it reads with the service role, notifies about an expense only when it
 took the envelope below zero, never tells people about their own entries, and sends the morning
 reminder only when it is 9:00 in Kyiv, which makes one of the two cron runs a no-op whatever
 the daylight saving time. It encrypts and signs with `web-push` (`generateRequestDetails`) and
@@ -181,3 +181,20 @@ what was distributed from it, and its currency is fixed from then on; the dialog
 sending. Transfers and distributions are only deleted and made again. The form is filled once per
 opening: a live reload must not undo what is being typed. Leaving a distribution with sums typed by
 hand asks first; sums a template filled in are not worth a question.
+
+## D21 — The overview answers "what can I spend" first; copper only marks actions
+
+The large figure is what spending envelopes hold; savings are named beside it, because a sum that
+includes them invites spending them. Everything waiting for a person is one list, "Потребує
+уваги", each row with its one step: money to distribute, envelopes in the red, recurring payments.
+Tips keep only what is worth thinking over, so an overspent envelope is no longer a tip, and both
+lists disappear when empty. On a phone the envelopes come before tips. Envelopes are rows, not
+cards: a row says what is left, how much of what this month's income gave has been spent (D15's
+plan, in the envelope's own currency), or how far a goal has come. Money carried over from earlier
+months is in the balance and not in the plan, so the bar turns red for a negative balance, not for
+going past the plan.
+
+Colours: neutrals are nearly grey and the page lighter, so copper is left to actions and the
+current section. Bars are ink, red when there is trouble. Red is for a minus or a missed date,
+green for money coming in; filled warning panels are gone from the overview, where ochre next to
+copper read as one brown. An envelope's own hue stays in its icon and in the ring on Reports.

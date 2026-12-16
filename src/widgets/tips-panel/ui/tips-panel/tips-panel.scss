@@ -10,18 +10,43 @@
 
 .list {
   display: grid;
-  gap: var(--vd-space-2);
+  gap: 0;
   margin: 0;
-  padding: 0;
+  padding-block: 0;
   list-style: none;
 }
 
-.text {
-  margin: 0 0 var(--vd-space-2);
+.tip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--vd-space-3);
+  padding-block: var(--vd-space-3);
+  font-size: var(--vd-text-sm);
+
+  & + & {
+    border-block-start: 1px solid var(--vd-color-border);
+  }
 }
 
-.text:last-child {
+vd-icon {
+  margin-block-start: var(--vd-space-0-5);
+  color: var(--vd-color-text-muted);
+
+  &[data-tone='warning'] {
+    color: var(--vd-color-warning-text);
+  }
+}
+
+.text {
   margin: 0;
+}
+
+/* Tall enough for a finger without a button's box. */
+.link {
+  display: inline-block;
+  padding-block: var(--vd-space-1);
+  color: var(--vd-color-text-accent);
+  font-weight: var(--vd-weight-semibold);
 }
 
 .more {
