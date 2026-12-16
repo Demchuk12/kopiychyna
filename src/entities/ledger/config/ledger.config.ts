@@ -5,6 +5,9 @@ import type { AccountKind } from '../model/ledger.types';
 export const ENVELOPE_ICONS = [
   'tag',
   'package',
+  'house',
+  'car',
+  'coffee',
   'building',
   'credit-card',
   'heart-pulse',
