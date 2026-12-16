@@ -3,6 +3,11 @@ import { defineMessages } from '@shared/i18n';
 export const MESSAGES = defineMessages({
   uk: {
     title: 'Новий дохід',
+    editTitle: 'Зміна доходу',
+    update: 'Зберегти зміни',
+    updated: 'Дохід змінено',
+    sourceInvalid: 'Вкажіть, звідки гроші.',
+    belowDistributed: (sum: string) => `По конвертах уже розкладено ${sum}: менше не можна.`,
     amount: 'Сума',
     amountInvalid: 'Введіть суму більшу за нуль.',
     currency: 'Валюта',
@@ -18,6 +23,11 @@ export const MESSAGES = defineMessages({
   },
   en: {
     title: 'New income',
+    editTitle: 'Edit income',
+    update: 'Save changes',
+    updated: 'Income changed',
+    sourceInvalid: 'Say where the money came from.',
+    belowDistributed: (sum: string) => `${sum} is already in envelopes: it cannot be less.`,
     amount: 'Amount',
     amountInvalid: 'Enter an amount above zero.',
     currency: 'Currency',

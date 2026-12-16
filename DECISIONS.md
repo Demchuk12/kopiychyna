@@ -53,10 +53,11 @@ invite flow refuses someone who already has one. Several budgets per account can
 ## D8 — Tips are pure rules with numbers, worded by the UI
 
 `entities/ledger/lib/tips.ts` returns typed findings (overspent envelope and a donor that can cover
-it, money undistributed for more than 3 days, an envelope 30% above its usual month, last month's
+it, an envelope 30% above its usual month, last month's
 savings rate below 10% or from 20%, emergency fund under 3 months of spending, goal pace, goal
 reached, no savings envelope). The tips panel words them per language and links the step that fixes
-each. Unit-tested without Angular.
+each, three at a time. Undistributed money is not a tip: the overview already has a panel for it. An
+envelope in the red gets one tip, not a second about its usual month. Unit-tested without Angular.
 
 ## D9 — Bundle budget raised to 800 kB
 
@@ -66,7 +67,9 @@ the first route) and Vadem's full stylesheet. Acceptable for an installed PWA; p
 ## D10 — Copper accent
 
 `--vd-hue-accent: 55` — a coin's warm copper, matching the name. The favicon and PWA icons are a
-copper coin with the hryvnia sign.
+copper coin with the hryvnia sign. Since Vadem 0.10 buttons are ink and neutrals are slate by
+default, so `data-primary="accent"` on `<html>` and the neutral knobs in `styles.scss` keep the copper
+look.
 
 ## D11 — Accounts beside envelopes, not instead of them
 
@@ -79,14 +82,14 @@ transfers (`account_balances` view); a credit card goes below zero and shows wha
 limit. Every account is shared; `owner_id` only labels whose it is. Accounts are archived, never
 deleted, because entries point at them. The accounts page compares the total on accounts with the
 total in envelopes plus undistributed money and names the gap instead of forcing the two to agree.
-The phone tab bar keeps four sections and the "+"; accounts are reached from the overview's
-accounts card.
+On a phone accounts open from "Ще" (D19) and from the overview's accounts card.
 
 ## D12 — Smooth pages within reduced motion
 
-Pages change in two beats: the old page fades up and out (160 ms) through a named view transition
-on the content area (the sidebar and tab bar stay put), then the new page's blocks and list items
-rise in with a stagger. The new snapshot itself is not animated, so the two pages never cross-fade
+Pages change in two beats: the old page fades out (100 ms) through a named view transition
+on the content area (the sidebar and tab bar stay put), then the new page
+rises in as a whole (220 ms). Blocks and list items have no entrance of their own: a stagger made every
+navigation take over a second. The new snapshot itself is not animated, so the two pages never cross-fade
 over each other (which looked like ghosting). Everything sits inside
 `prefers-reduced-motion: no-preference`; with reduced motion the page swaps at once. Date fields use Vadem's date picker for one look on every
 platform.
@@ -116,11 +119,11 @@ says so. The prompt keeps it to money: the budget and personal finance (budgetin
 
 "План місяця" compares plan and fact without a separate plan to keep up: the plan is what the
 incomes received that month gave each envelope, and the fact is what each envelope spent in the
-month, both converted into the base currency. Shares are of the whole plan, so "plan 25%" and
-"spent 30%" read side by side; a bar shows each envelope against its own part. Transfers between
+month, both converted into the base currency. The plan's share is of the whole plan; what was spent is
+a share of the envelope's own part, the same figure its bar shows. Transfers between
 envelopes are not plan. Savings envelopes read "put aside" unless money was spent from them, and
-spending from envelopes nothing was planned for shows as "outside the plan". Full on Reports,
-the largest four parts on the overview.
+spending from envelopes nothing was planned for shows as "outside the plan". Shown on
+Reports only.
 
 ## D16 — Reports cover a period, chosen by preset or by dates
 
@@ -128,8 +131,7 @@ Reports show any span of days: one tap for this month, last month, this quarter 
 or "Свій період" with Vadem's date range picker. The arrows step a preset by its own length
 (month, quarter, year) and stop at today; a custom span has no arrows. Totals, the plan (D15)
 and the rings count the period; the trend stays monthly, covering the period's months and at
-least the last six. Report functions take a `Period` (`{ from, to }`, both included); the
-overview passes the current month.
+least the last six. Report functions take a `Period` (`{ from, to }`, both included).
 
 ## D17 — Recurring payments remind; a person records them
 
@@ -140,7 +142,7 @@ written on its own: the sum is often different this time (utilities), and an ent
 by itself in a shared budget surprises the other person. Recording goes through
 `record_recurring`, which locks the row and checks that the occurrence is still the one due, so
 two people cannot record it twice; it writes an ordinary expense or income under the caller's
-name, and an income then goes on to distribution like any other. A monthly payment on the 31st
+name; an income then waits to be distributed like any other. A monthly payment on the 31st
 falls on the last day of shorter months and returns to the 31st; changing the date or the
 frequency starts the schedule over from the new date. Deleting a payment keeps what it recorded.
 
@@ -161,3 +163,21 @@ sends with `fetch`; subscriptions the push service has dropped (404/410) are del
 use Angular's service worker format, so a tap opens the right page without custom worker code.
 Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NOTIFY_SECRET`; the public key is also in
 `environment*.ts`. On an iPhone pushes work only once the app is on the home screen.
+
+## D19 — The overview is for today; everything else has a place of its own
+
+The overview keeps what is acted on: totals, money to distribute, due payments, three tips,
+envelopes, the last eight entries and accounts. The plan and the rings live on Reports. All
+entries of the year are on `/entries`, with a search over envelopes, notes, sources and sums; it works on
+the snapshot already loaded (D5), so it needs no query of its own. The phone tab bar shows overview,
+income, "+", reports and "Ще", a menu with every remaining section, so nothing depends on a
+link somewhere on the overview.
+
+## D20 — Entries are corrected in the dialog that made them
+
+An expense or an income opens in its own dialog, filled in; either partner may correct it, and the
+author stays the one who recorded it. The database already had the rules: an income cannot go below
+what was distributed from it, and its currency is fixed from then on; the dialog says so before
+sending. Transfers and distributions are only deleted and made again. The form is filled once per
+opening: a live reload must not undo what is being typed. Leaving a distribution with sums typed by
+hand asks first; sums a template filled in are not worth a question.

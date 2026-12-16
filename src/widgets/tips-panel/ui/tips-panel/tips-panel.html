@@ -4,7 +4,7 @@
     <div vdAlert variant="success">{{ t().allGood }}</div>
   } @else {
     <ul class="list" role="list">
-      @for (view of tips(); track $index) {
+      @for (view of shown(); track $index) {
         <li vdAlert [variant]="variants[view.tip.tone]" class="tip">
           <p class="text">{{ view.text }}</p>
           @if (view.action; as action) {
@@ -21,5 +21,10 @@
         </li>
       }
     </ul>
+    @if (hidden() > 0) {
+      <button vdButton variant="ghost" size="sm" class="more" (click)="expanded.set(true)">
+        {{ t().more(hidden()) }}
+      </button>
+    }
   }
 </section>

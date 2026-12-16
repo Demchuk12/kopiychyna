@@ -57,7 +57,7 @@ test('two people share one budget and see each other’s entries live', async ({
   await ann.getByRole('link', { name: 'Огляд' }).first().click();
   await expect(envelopeCard(ann, 'Продукти')).toContainText('8 749,50 ₴');
   await expect(ann.locator('kp-activity-list')).toContainText('Сільпо');
-  await expect(ann.locator('kp-activity-list')).toContainText('додав(ла) Богдан');
+  await expect(ann.locator('kp-activity-list')).toContainText('Сільпо · Богдан');
 });
 
 test('a stranger cannot use an invite twice', async ({ browser }) => {

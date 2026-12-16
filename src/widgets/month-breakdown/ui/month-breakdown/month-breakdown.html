@@ -9,12 +9,6 @@
       <vd-segment value="spending">{{ t().kinds.spending }}</vd-segment>
       <vd-segment value="income">{{ t().kinds.income }}</vd-segment>
     </vd-segmented>
-    @if (compact()) {
-      <a vdButton variant="ghost" size="sm" routerLink="/reports">
-        {{ t().reports }}
-        <vd-icon slot="end" name="chevron-right" />
-      </a>
-    }
   </div>
 
   @if (parts().categories.length > 0) {
@@ -26,7 +20,6 @@
       [format]="format"
       [totalLabel]="t().totals[kind()]"
       [otherLabel]="t().other"
-      [maxSlices]="compact() ? 5 : 6"
     />
   } @else {
     <div vdEmptyState [icon]="kind() === 'spending' ? 'bar-chart' : 'trending-up'" size="sm">

@@ -37,7 +37,7 @@
   gap: var(--vd-space-2);
   justify-items: start;
   max-inline-size: min(36rem, 90%);
-  animation: kp-message-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kp-message-in 200ms var(--vd-ease-out) both;
 
   &[data-who='me'] {
     align-self: end;

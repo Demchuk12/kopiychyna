@@ -2,7 +2,6 @@ import { defineMessages } from '@shared/i18n';
 
 export const MESSAGES = defineMessages({
   uk: {
-    label: 'Видалити запис',
     title: 'Видалити запис?',
     text: {
       expense: 'Витрата зникне, а гроші повернуться в конверт.',
@@ -14,7 +13,6 @@ export const MESSAGES = defineMessages({
     failed: 'Запис не видалено',
   },
   en: {
-    label: 'Delete entry',
     title: 'Delete this entry?',
     text: {
       expense: 'The expense disappears and the money returns to its envelope.',

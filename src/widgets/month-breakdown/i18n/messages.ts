@@ -14,7 +14,6 @@ export const MESSAGES = defineMessages({
       spending: 'За цей період витрат не було',
       income: 'За цей період надходжень не було',
     },
-    reports: 'Усі звіти',
   },
   en: {
     label: 'Show',
@@ -29,6 +28,5 @@ export const MESSAGES = defineMessages({
       spending: 'No spending in this period',
       income: 'No income in this period',
     },
-    reports: 'All reports',
   },
 });

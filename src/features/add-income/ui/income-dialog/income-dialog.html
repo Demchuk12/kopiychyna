@@ -1,12 +1,13 @@
 <dialog vdDialog size="sm" [(open)]="open">
   <header vdDialogHeader>
-    <h2 vdDialogTitle>{{ t().title }}</h2>
+    <h2 vdDialogTitle>{{ income() ? t().editTitle : t().title }}</h2>
   </header>
-  <form vdDialogBody class="form" (submit)="save($event)">
+  <form #form vdDialogBody class="form" novalidate (submit)="save($event)">
     <div class="row amount-row">
-      <vd-field [label]="t().amount" [error]="amountError() ? t().amountInvalid : ''">
+      <vd-field [label]="t().amount" [error]="amountError()">
         <input
           vdInput
+          [invalid]="!!amountError()"
           name="amount"
           inputmode="decimal"
           autocomplete="off"
@@ -16,23 +17,29 @@
         />
       </vd-field>
       <vd-field [label]="t().currency">
-        <vd-select [value]="currency()" (valueChange)="setCurrency($event)" required>
+        <vd-select
+          [value]="currency()"
+          (valueChange)="setCurrency($event)"
+          [disabled]="currencyLocked()"
+          required
+        >
           @for (code of currencies; track code) {
             <vd-option [value]="code" [label]="code">{{ code }}</vd-option>
           }
         </vd-select>
       </vd-field>
     </div>
-    <vd-field [label]="t().source">
+    <vd-field [label]="t().source" [error]="sourceError()">
       <input
         vdInput
+        [invalid]="!!sourceError()"
         name="source"
         maxlength="60"
         required
-        list="kp-income-sources"
+        [attr.list]="sourcesId"
         [placeholder]="t().sourcePlaceholder"
       />
-      <datalist id="kp-income-sources">
+      <datalist [id]="sourcesId">
         @for (source of sources(); track source) {
           <option [value]="source"></option>
         }
@@ -40,7 +47,7 @@
     </vd-field>
     @if (accounts().length > 0) {
       <vd-field [label]="t().account">
-        <vd-select [value]="account()" (valueChange)="setAccount($event)" required>
+        <vd-select [value]="account()" (valueChange)="setAccount($event)">
           <vd-option [value]="noAccount" [label]="t().noAccount">{{ t().noAccount }}</vd-option>
           @for (a of accounts(); track a.id) {
             <vd-option [value]="a.id" [label]="a.name">{{ a.name }} · {{ a.currency }}</vd-option>
@@ -57,7 +64,7 @@
       </vd-field>
     </div>
     <button vdButton type="submit" variant="primary" size="lg" [loading]="busy()">
-      {{ t().save }}
+      {{ income() ? t().update : t().save }}
     </button>
   </form>
 </dialog>

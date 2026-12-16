@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { EnvelopeIcon, Ledger, type ActivityEntry } from '@entities/ledger';
 import { Membership } from '@entities/session';
-import { DeleteEntryButton } from '@features/delete-entry';
 import { I18n, LOCALE_TAGS, injectMessages, injectMoneyFormat } from '@shared/i18n';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
 import { MESSAGES } from '../../i18n/messages';
+import { EntryMenu } from '../entry-menu/entry-menu';
 
 interface Row {
   entry: ActivityEntry;
@@ -20,10 +20,10 @@ interface Row {
   author: string;
 }
 
-/** Incomes, expenses and transfers as one list, each removable. */
+/** Incomes, expenses and transfers as one list, each with its menu. */
 @Component({
   selector: 'kp-activity-list',
-  imports: [RouterLink, EnvelopeIcon, DeleteEntryButton, VD_EMPTY_STATE],
+  imports: [RouterLink, EnvelopeIcon, EntryMenu, VD_EMPTY_STATE],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './activity-list.scss',
   templateUrl: './activity-list.html',

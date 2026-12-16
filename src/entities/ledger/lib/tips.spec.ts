@@ -5,7 +5,6 @@ const base = (overrides: Partial<TipInput>): TipInput => ({
   today: '2026-12-15',
   envelopes: [envelope('food'), envelope('cushion', { kind: 'saving' })],
   incomes: [],
-  remaining: new Map(),
   expenses: [],
   baseCurrency: 'UAH',
   rates: RATES,
@@ -32,19 +31,6 @@ describe('buildTips', () => {
     });
   });
 
-  it('points out money left undistributed for days', () => {
-    const input = base({
-      incomes: [income('old', 1000, '2026-12-01'), income('new', 1000, '2026-12-14')],
-      remaining: new Map([
-        ['old', 1000],
-        ['new', 1000],
-      ]),
-    });
-    expect(buildTips(input).filter((t) => t.kind === 'unallocated')).toMatchObject([
-      { incomeId: 'old', days: 14 },
-    ]);
-  });
-
   it('notices an envelope well past its usual month', () => {
     const expenses = [
       expense('food', 1000, '2026-09-10'),
@@ -55,6 +41,15 @@ describe('buildTips', () => {
     expect(buildTips(base({ expenses }))).toContainEqual(
       expect.objectContaining({ kind: 'spike', envelopeId: 'food', usual: 1000, spent: 1400 }),
     );
+  });
+
+  it('gives an overspent envelope one tip, not a second one about its usual month', () => {
+    const expenses = ['2026-10-10', '2026-11-10', '2026-12-05'].map((day, i) =>
+      expense('food', 1000 + i * 500, day),
+    );
+    const tips = kinds(base({ envelopes: [envelope('food', { balance: -1 })], expenses }));
+    expect(tips).toContain('overspent');
+    expect(tips).not.toContain('spike');
   });
 
   it('judges last month by what was left of its income', () => {

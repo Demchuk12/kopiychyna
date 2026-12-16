@@ -12,7 +12,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) max-content;
   gap: var(--vd-space-2) var(--vd-space-3);
   align-items: center;
   padding-block: var(--vd-space-2);
@@ -26,6 +26,10 @@
   white-space: nowrap;
 }
 
+vd-segmented {
+  flex-wrap: nowrap;
+}
+
 .value {
   grid-column: 2 / -1;
   font-variant-numeric: tabular-nums;
@@ -34,7 +38,7 @@
 
 @media (width >= 40rem) {
   .row {
-    grid-template-columns: auto 1fr auto 8rem;
+    grid-template-columns: auto minmax(0, 1fr) max-content 7rem;
   }
 
   .value {

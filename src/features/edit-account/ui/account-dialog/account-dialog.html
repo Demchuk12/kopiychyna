@@ -49,6 +49,7 @@
         >
           <input
             vdInput
+            [invalid]="last4Error()"
             name="last4"
             inputmode="numeric"
             autocomplete="off"
@@ -67,6 +68,7 @@
         >
           <input
             vdInput
+            [invalid]="limitError()"
             name="limit"
             inputmode="decimal"
             autocomplete="off"
@@ -81,6 +83,7 @@
       >
         <input
           vdInput
+          [invalid]="openingError()"
           name="opening"
           inputmode="decimal"
           autocomplete="off"

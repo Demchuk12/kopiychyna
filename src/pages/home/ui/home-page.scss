@@ -16,10 +16,9 @@
   }
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--vd-space-2);
+/* Nothing to install: no double gap in its place. */
+kp-install-card:empty {
+  display: none;
 }
 
 .columns {
@@ -27,22 +26,32 @@
   gap: var(--vd-space-6);
 }
 
+.recent {
+  display: grid;
+  gap: var(--vd-space-2);
+}
+
+.recent-head {
+  display: flex;
+  gap: var(--vd-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
 .title {
-  margin: 0 0 var(--vd-space-2);
+  margin: 0;
   font-size: var(--vd-text-lg);
 }
 
-/* Phones read tips first; wide screens keep the envelopes beside tips and recent entries. */
+/* Phones read tips first; wide screens keep tips and accounts beside envelopes and entries. */
 @media (width >= 72rem) {
   .columns {
     grid-template-areas:
       'envelopes tips'
       'envelopes accounts'
-      'envelopes plan'
-      'envelopes breakdown'
-      'envelopes recent';
-    grid-template-rows: auto auto auto auto 1fr;
-    grid-template-columns: 1fr 22rem;
+      'recent accounts';
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) 22rem;
     align-items: start;
   }
 
@@ -56,14 +65,6 @@
 
   .accounts {
     grid-area: accounts;
-  }
-
-  .plan {
-    grid-area: plan;
-  }
-
-  .breakdown {
-    grid-area: breakdown;
   }
 
   .recent {

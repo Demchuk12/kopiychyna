@@ -3,13 +3,14 @@
   <header vdDialogHeader>
     <h2 vdDialogTitle>{{ t().title(p?.name ?? '') }}</h2>
   </header>
-  <form vdDialogBody class="form" (submit)="save($event)">
+  <form vdDialogBody class="form" novalidate (submit)="save($event)">
     <vd-field
       [label]="t().amount + ', ' + symbol()"
       [error]="amountError() ? t().amountInvalid : ''"
     >
       <input
         vdInput
+        [invalid]="amountError()"
         name="amount"
         inputmode="decimal"
         autocomplete="off"
@@ -24,7 +25,7 @@
     </vd-field>
     @if (accounts().length > 0) {
       <vd-field [label]="t().account">
-        <vd-select [(value)]="account" required>
+        <vd-select [(value)]="account">
           <vd-option [value]="noAccount" [label]="t().noAccount">{{ t().noAccount }}</vd-option>
           @for (a of accounts(); track a.id) {
             <vd-option [value]="a.id" [label]="a.name">{{ a.name }}</vd-option>

@@ -17,7 +17,7 @@ test('pages pass axe in both themes, on a phone too', async ({ browser }) => {
   await createHousehold(page, 'Аня');
   for (const theme of ['dark', 'light']) {
     await page.evaluate((name) => localStorage.setItem('kp.theme', JSON.stringify(name)), theme);
-    for (const path of ['/', '/incomes', '/reports', '/settings']) {
+    for (const path of ['/', '/entries', '/incomes', '/reports', '/settings']) {
       await page.goto(path);
       await expect(page.locator('main h1').first()).toBeVisible();
       await expectAccessible(page);

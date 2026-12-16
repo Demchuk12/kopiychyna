@@ -55,3 +55,12 @@
   color: var(--vd-color-text-muted);
   font-size: var(--vd-text-sm);
 }
+
+/* Vadem's hover fill for a pressed button is too dark for its label on copper. */
+.presets [aria-pressed='true'] {
+  --vd-button-bg-hover: color-mix(
+    in oklch,
+    var(--vd-color-action-subtle) 92%,
+    var(--vd-color-action) 8%
+  );
+}

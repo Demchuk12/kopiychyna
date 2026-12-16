@@ -32,7 +32,7 @@
       }
     </div>
     @if (entry(); as e) {
-      <kp-delete-entry-button class="delete" [entry]="e" (deleted)="afterDelete()" />
+      <kp-entry-menu class="actions" [entry]="e" [name]="inc.source" (deleted)="afterDelete()" />
     }
   </header>
 
@@ -41,7 +41,6 @@
   } @else {
     <div vdEmptyState icon="check-circle" size="sm">
       <p vdEmptyStateTitle>{{ t().done }}</p>
-      <p vdEmptyStateDescription>{{ t().doneText }}</p>
       <a vdButton routerLink="/">{{ t().home }}</a>
     </div>
   }
@@ -58,3 +57,14 @@
     <p vdEmptyStateDescription>{{ t().notFoundText }}</p>
   </div>
 }
+
+<vd-alert-dialog
+  [title]="t().leave.title"
+  [description]="t().leave.text"
+  [confirmLabel]="t().leave.confirm"
+  [cancelLabel]="t().leave.stay"
+  variant="danger"
+  [action]="leave"
+  (canceled)="stay()"
+  [(open)]="leaving"
+/>

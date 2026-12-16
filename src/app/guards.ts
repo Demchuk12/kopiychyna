@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, type CanActivateFn } from '@angular/router';
+import { Router, type CanActivateFn, type CanDeactivateFn } from '@angular/router';
 import { Membership, Session } from '@entities/session';
 
 // Every inject() comes before the first await: after it, the injection context is gone.
@@ -35,3 +35,7 @@ export const withoutHousehold: CanActivateFn = async () => {
   const state = await membership.whenKnown().catch(() => 'none' as const);
   return state === 'ready' ? router.parseUrl('/') : true;
 };
+
+/** A page with unsaved input asks before it is left. */
+export const leaveConfirmed: CanDeactivateFn<{ canLeave(): boolean | Promise<boolean> }> = (page) =>
+  page.canLeave();

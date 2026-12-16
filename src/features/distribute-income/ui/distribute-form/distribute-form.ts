@@ -62,7 +62,9 @@ export class DistributeForm {
   protected readonly template = signal(MANUAL);
   protected readonly lines = signal<Record<string, LineText>>({});
   protected readonly error = signal('');
-  protected readonly busy = this.action.busy;
+  readonly busy = this.action.busy;
+  /** Sums typed by hand and not saved yet; a template's own sums cost nothing to lose. */
+  readonly dirty = signal(false);
 
   protected readonly incomeSymbol = computed(() => this.symbol(this.currency()));
 
@@ -125,17 +127,20 @@ export class DistributeForm {
       };
     }
     this.lines.set(lines);
+    this.dirty.set(false);
     this.error.set('');
   }
 
   protected setFrom(envelope: EnvelopeWithBalance, text: string): void {
     const current = this.lineOf(envelope.id);
     const to = current.toEdited ? current.to : this.converted(envelope, text);
+    this.dirty.set(true);
     this.lines.update((lines) => ({ ...lines, [envelope.id]: { ...current, from: text, to } }));
   }
 
   protected setTo(envelope: EnvelopeWithBalance, text: string): void {
     const current = this.lineOf(envelope.id);
+    this.dirty.set(true);
     this.lines.update((lines) => ({
       ...lines,
       [envelope.id]: { ...current, to: text, toEdited: true },
@@ -152,6 +157,7 @@ export class DistributeForm {
 
   protected clear(): void {
     this.lines.set({});
+    this.dirty.set(false);
     this.template.set(MANUAL);
   }
 
@@ -191,7 +197,6 @@ export class DistributeForm {
     );
     if (!ok) return;
     this.toaster.success(this.t().saved);
-    this.lines.set({});
-    this.template.set(MANUAL);
+    this.clear();
   }
 }

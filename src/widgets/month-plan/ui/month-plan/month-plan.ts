@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  booleanAttribute,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Ledger, periodPlan, type PlanRow } from '@entities/ledger';
 import { Membership } from '@entities/session';
@@ -15,20 +8,16 @@ import { isWholeMonths, type Period } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
-import { VdIcon } from '@vadem/ui/icon';
 import { VdProgress } from '@vadem/ui/progress';
 import { MESSAGES } from '../../i18n/messages';
 
-/** Rows shown on the overview; the rest are in the reports. */
-const COMPACT_ROWS = 4;
-
 /**
  * The month's plan beside what came of it: how the month's income was split into envelopes, in
- * shares, and what each envelope spent, as a share of the same plan and of its own part.
+ * shares, and what each envelope spent of its own part.
  */
 @Component({
   selector: 'kp-month-plan',
-  imports: [RouterLink, VdButton, VD_CARD, VD_EMPTY_STATE, VdIcon, VdProgress],
+  imports: [RouterLink, VdButton, VD_CARD, VD_EMPTY_STATE, VdProgress],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './month-plan.scss',
   templateUrl: './month-plan.html',
@@ -43,8 +32,6 @@ export class MonthPlanCard {
 
   /** The days to show, e.g. a whole month. */
   readonly period = input.required<Period>();
-  /** On the overview: the largest parts only and a link to the reports. */
-  readonly compact = input(false, { transform: booleanAttribute });
 
   private readonly base = computed(() => this.membership.household()?.baseCurrency ?? 'UAH');
 
@@ -59,12 +46,6 @@ export class MonthPlanCard {
       this.rates.table(),
     ),
   );
-
-  protected readonly rows = computed(() => {
-    const rows = this.plan().rows;
-    return this.compact() ? rows.slice(0, COMPACT_ROWS) : rows;
-  });
-  protected readonly hidden = computed(() => this.plan().rows.length - this.rows().length);
 
   /** One calendar month: the card is "the month's plan". */
   protected readonly oneMonth = computed(() => {

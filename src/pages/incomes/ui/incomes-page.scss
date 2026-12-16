@@ -57,6 +57,7 @@
 .amount {
   grid-row: 1;
   grid-column: 2;
+  justify-self: end;
   font-weight: var(--vd-weight-bold);
 }
 

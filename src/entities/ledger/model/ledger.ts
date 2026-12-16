@@ -208,6 +208,10 @@ export class Ledger {
     return this.write(({ householdId, userId }) => this.api.addIncome(householdId, income, userId));
   }
 
+  updateIncome(income: Omit<Income, 'createdBy' | 'createdAt'>): Promise<void> {
+    return this.write(() => this.api.updateIncome(income));
+  }
+
   deleteIncome(id: string): Promise<void> {
     return this.write(() => this.api.deleteIncome(id));
   }
@@ -261,6 +265,10 @@ export class Ledger {
     return this.write(({ householdId, userId }) =>
       this.api.addExpense(householdId, expense, userId),
     );
+  }
+
+  updateExpense(expense: Omit<Expense, 'createdBy' | 'createdAt'>): Promise<void> {
+    return this.write(() => this.api.updateExpense(expense));
   }
 
   deleteExpense(id: string): Promise<void> {
