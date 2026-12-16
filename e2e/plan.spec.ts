@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { createHousehold, signUp } from './helpers';
+import { createHousehold, envelopeRow, signUp } from './helpers';
 
 test('the month plan shows how income was split and what was spent of it', async ({ browser }) => {
   const page = await signUp(browser, 'Plan');
@@ -38,6 +38,12 @@ test('the month plan shows how income was split and what was spent of it', async
     await dialog.getByRole('button', { name: 'Записати' }).click();
     await expect(dialog).toBeHidden();
   }
+
+  // The overview shows the same month on the envelope's row.
+  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  await expect(envelopeRow(page, 'Продукти')).toContainText(
+    /−2\s000\s₴\s*витрачено 12\s000\s₴ з 10\s000\s₴/,
+  );
 
   await page.getByRole('link', { name: 'Звіти' }).first().click();
   await expect(plan).toContainText(/Розподілено\s*40\s000\s₴\s*100% доходу/);

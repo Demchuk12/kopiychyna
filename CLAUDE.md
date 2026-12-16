@@ -26,8 +26,8 @@ from layers below it, and from a slice only through its `index.ts`.
 src/app/        bootstrap, routes, guards, main layout (sidebar / phone tab bar + "+" button)
 src/pages/      login, welcome (create or join, also /join/:code), home, envelope, entries,
                 incomes, distribute, accounts, recurring, assistant, reports, settings
-src/widgets/    overview-summary, envelope-grid, tips-panel, activity-list, month-breakdown, month-plan,
-                accounts-overview, due-payments
+src/widgets/    overview-summary, attention-list, envelope-list, tips-panel, activity-list, month-breakdown, month-plan,
+                accounts-overview
 src/features/   sign-in, set-up-household, add-expense, add-income, distribute-income,
                 transfer-money, edit-envelope, edit-template, invite-partner, delete-entry,
                 app-settings, install-app, edit-account, transfer-between-accounts,

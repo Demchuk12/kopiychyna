@@ -1,19 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { Ledger, monthlyTotals } from '@entities/ledger';
+import { Ledger, monthlyTotals, type EnvelopeKind } from '@entities/ledger';
 import { Membership } from '@entities/session';
 import { Rates } from '@shared/api';
 import { injectMessages, injectMoneyFormat } from '@shared/i18n';
 import { localDate, total } from '@shared/lib';
-import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VdStat } from '@vadem/ui/stat';
 import { MESSAGES } from '../../i18n/messages';
 
-/** Key figures in the base currency, and the money still waiting to be distributed. */
+/** What can be spent, what is put aside, and the month so far, in the base currency. */
 @Component({
   selector: 'kp-overview-summary',
-  imports: [RouterLink, VdButton, VD_CARD, VdStat],
+  imports: [VD_CARD, VdStat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './overview-summary.scss',
   templateUrl: './overview-summary.html',
@@ -36,19 +34,15 @@ export class OverviewSummary {
   protected readonly figures = computed(() => {
     const base = this.base();
     const rates = this.rates.table();
-    const active = this.ledger.activeEnvelopes();
-    const all = total(
-      active.map((e) => ({ amount: e.balance, currency: e.currency })),
-      base,
-      rates,
-    );
-    const saved = total(
-      active
-        .filter((e) => e.kind === 'saving')
-        .map((e) => ({ amount: e.balance, currency: e.currency })),
-      base,
-      rates,
-    );
+    const sum = (kind: EnvelopeKind) =>
+      total(
+        this.ledger
+          .activeEnvelopes()
+          .filter((e) => e.kind === kind)
+          .map((e) => ({ amount: e.balance, currency: e.currency })),
+        base,
+        rates,
+      ).amount;
     const month = localDate().slice(0, 7);
     const totals = monthlyTotals(
       [month],
@@ -60,22 +54,11 @@ export class OverviewSummary {
     );
     const caption = this.mixed() ? this.t().approx : undefined;
     return {
-      inEnvelopes: this.money(all.amount, base),
-      saved: `${this.t().saved}: ${this.money(saved.amount, base)}`,
+      spendable: this.money(sum('spending'), base),
+      saved: `${this.t().saved}: ${this.money(sum('saving'), base)}`,
       spent: this.money(totals.spending[0], base),
       income: this.money(totals.income[0], base),
       caption,
     };
-  });
-
-  protected readonly unallocated = computed(() =>
-    this.ledger
-      .unallocated()
-      .map((u) => this.money(u.amount, u.currency))
-      .join(' · '),
-  );
-  protected readonly distributeLink = computed(() => {
-    const balances = this.ledger.unallocated();
-    return balances.length === 1 ? ['/incomes', 'distribute', balances[0].currency] : ['/incomes'];
   });
 }

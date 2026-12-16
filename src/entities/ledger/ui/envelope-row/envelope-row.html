@@ -1,0 +1,35 @@
+@let e = envelope();
+@let f = figures();
+<kp-envelope-icon [icon]="e.icon" [hue]="e.color" size="sm" />
+<div class="body">
+  <div class="line">
+    <a class="name" [routerLink]="['/envelopes', e.id]">{{ e.name }}</a>
+    <span class="balance kp-money" [class.negative]="e.balance < 0">{{
+      money(e.balance, e.currency)
+    }}</span>
+  </div>
+  @if (e.targetAmount && goal() !== null) {
+    <progress
+      vdProgress
+      size="sm"
+      [value]="goal()"
+      max="1"
+      [attr.aria-label]="t().goalProgress(e.name)"
+    ></progress>
+    <p class="note">{{ t().goal(money(e.targetAmount, e.currency)) }}</p>
+  } @else if (f.planned > 0 && e.kind === 'spending') {
+    <progress
+      vdProgress
+      size="sm"
+      [variant]="e.balance < 0 ? 'danger' : 'accent'"
+      [value]="used()"
+      max="1"
+      [attr.aria-label]="t().spentProgress(e.name)"
+    ></progress>
+    <p class="note">
+      {{ t().spentOf(money(f.spent, e.currency), money(f.planned, e.currency)) }}
+    </p>
+  } @else if (f.spent > 0) {
+    <p class="note">{{ t().spent(money(f.spent, e.currency)) }}</p>
+  }
+</div>

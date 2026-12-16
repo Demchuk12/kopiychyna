@@ -23,11 +23,15 @@
           <vd-icon name="plus" />
         </button>
       </header>
-      <ul class="grid" role="list">
-        @for (envelope of group.envelopes; track envelope.id) {
-          <li><kp-envelope-card [envelope]="envelope" /></li>
-        }
-      </ul>
+      @if (group.envelopes.length > 0) {
+        <ul vdCard class="list" role="list">
+          @for (envelope of group.envelopes; track envelope.id) {
+            <li>
+              <kp-envelope-row [envelope]="envelope" [figures]="figures().get(envelope.id)" />
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 }

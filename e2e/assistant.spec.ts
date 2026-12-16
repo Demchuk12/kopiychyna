@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { createHousehold, envelopeCard, signUp } from './helpers';
+import { createHousehold, envelopeRow, signUp } from './helpers';
 
 // The Edge Function talks to Gemini; here it is replaced by canned replies, so the test checks
 // the app's side: the proposal card, saving only after "Confirm", and the error state.
@@ -8,7 +8,7 @@ test('the assistant proposes an expense and saves it only when confirmed', async
   const page = await signUp(browser, 'Assistant');
   await createHousehold(page, 'Аня');
 
-  const href = await envelopeCard(page, 'Продукти').getByRole('link').getAttribute('href');
+  const href = await envelopeRow(page, 'Продукти').getByRole('link').getAttribute('href');
   const envelopeId = href!.split('/').pop()!;
 
   let calls = 0;
@@ -61,5 +61,5 @@ test('the assistant proposes an expense and saves it only when confirmed', async
   await expect(page.getByRole('alert')).toContainText('Gemini зараз перевантажений');
 
   await page.getByRole('link', { name: 'Огляд' }).first().click();
-  await expect(envelopeCard(page, 'Продукти')).toContainText('−80');
+  await expect(envelopeRow(page, 'Продукти')).toContainText('−80');
 });

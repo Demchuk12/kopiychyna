@@ -1,0 +1,70 @@
+:host {
+  position: relative;
+  display: flex;
+  gap: var(--vd-space-3);
+  align-items: center;
+  padding-block: var(--vd-space-3);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  gap: var(--vd-space-1);
+  min-inline-size: 0;
+}
+
+.line {
+  display: flex;
+  gap: var(--vd-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--vd-color-text);
+  font-weight: var(--vd-weight-medium);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* The whole row opens the envelope. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      border-radius: var(--vd-radius-xs);
+      outline: var(--vd-focus-ring-width) solid var(--vd-color-focus);
+    }
+  }
+}
+
+@media (hover: hover) {
+  :host(:hover) .name {
+    text-decoration: underline;
+  }
+}
+
+.balance {
+  font-weight: var(--vd-weight-bold);
+
+  &.negative {
+    color: var(--vd-color-danger-text);
+  }
+}
+
+.note {
+  margin: 0;
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
+progress {
+  inline-size: 100%;
+}

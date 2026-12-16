@@ -9,8 +9,8 @@ import { VdButton } from '@vadem/ui/button';
 import { VdIcon } from '@vadem/ui/icon';
 import { AccountsOverview } from '@widgets/accounts-overview';
 import { ActivityList } from '@widgets/activity-list';
-import { DuePaymentsCard } from '@widgets/due-payments';
-import { EnvelopeGrid } from '@widgets/envelope-grid';
+import { AttentionList } from '@widgets/attention-list';
+import { EnvelopeList } from '@widgets/envelope-list';
 import { OverviewSummary } from '@widgets/overview-summary';
 import { TipsPanel } from '@widgets/tips-panel';
 import { MESSAGES } from '../i18n/messages';
@@ -27,8 +27,8 @@ const RECENT = 8;
     VdIcon,
     AccountsOverview,
     ActivityList,
-    DuePaymentsCard,
-    EnvelopeGrid,
+    AttentionList,
+    EnvelopeList,
     OverviewSummary,
     TipsPanel,
   ],

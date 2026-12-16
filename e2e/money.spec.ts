@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { createHousehold, envelopeCard, signUp } from './helpers';
+import { createHousehold, envelopeRow, signUp } from './helpers';
 
-test('an overspent envelope gets a tip, and a transfer covers it', async ({ browser }) => {
+test('an overspent envelope asks for attention, and a transfer covers it', async ({ browser }) => {
   const page = await signUp(browser, 'Ann');
   await createHousehold(page, 'Аня');
 
@@ -12,15 +12,16 @@ test('an overspent envelope gets a tip, and a transfer covers it', async ({ brow
   await dialog.getByRole('combobox').click();
   await page.getByRole('option', { name: 'Транспорт' }).click();
   await dialog.getByRole('button', { name: 'Записати' }).click();
-  await expect(envelopeCard(page, 'Транспорт')).toContainText('−300 ₴');
+  await expect(envelopeRow(page, 'Транспорт')).toContainText('−300 ₴');
 
   // A second expense right away: the form keeps today's date.
   await page.getByRole('button', { name: 'Додати витрату' }).first().click();
   await expect(dialog.getByLabel('Дата')).not.toHaveValue('');
   await dialog.getByLabel('Сума, ₴').fill('50');
   await dialog.getByRole('button', { name: 'Записати' }).click();
-  await expect(envelopeCard(page, 'Транспорт')).toContainText('−350 ₴');
-  await expect(page.locator('kp-tips-panel')).toContainText('«Транспорт» у мінусі на 350 ₴');
+  await expect(envelopeRow(page, 'Транспорт')).toContainText('−350 ₴');
+  const attention = page.locator('kp-attention-list');
+  await expect(attention).toContainText(/Транспорт\s*у мінусі на 350\s₴/);
 
   // Put money in, distributing by hand into one envelope.
   await page.goto('/incomes');
@@ -41,18 +42,23 @@ test('an overspent envelope gets a tip, and a transfer covers it', async ({ brow
   await page.getByRole('button', { name: 'Зберегти розподіл' }).click();
   await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
 
-  // The tip now proposes the envelope with money; follow it.
+  // The row now proposes the envelope with money; follow it.
   await page.getByRole('link', { name: 'Огляд' }).first().click();
-  await expect(page.locator('kp-tips-panel')).toContainText('Перекладіть із «Кафе й розваги»');
-  await page.locator('kp-tips-panel').getByRole('link', { name: 'Перекласти' }).click();
+  await attention
+    .getByRole('link', { name: 'Перекласти з «Кафе й розваги» у «Транспорт»' })
+    .click();
   const transfer = page.getByRole('dialog');
   await expect(transfer.getByLabel('Сума, ₴')).toHaveValue('350');
   await transfer.getByRole('button', { name: 'Перекласти' }).click();
   await expect(page.getByText('Гроші перекладено')).toBeVisible();
 
   await page.getByRole('link', { name: 'До огляду' }).click();
-  await expect(envelopeCard(page, 'Транспорт')).toContainText('0 ₴');
-  await expect(envelopeCard(page, 'Кафе й розваги')).toContainText('650 ₴');
+  await expect(envelopeRow(page, 'Транспорт')).toContainText('0 ₴');
+  await expect(envelopeRow(page, 'Кафе й розваги')).toContainText('650 ₴');
+  await expect(page.getByRole('heading', { name: 'Потребує уваги' })).toHaveCount(0);
+
+  // Savings do not count as money to spend.
+  await expect(page.locator('kp-overview-summary')).toContainText(/Можна витратити\s*650\s₴/);
 });
 
 test('dollars go into a dollar envelope at the rate actually paid', async ({ browser }) => {
@@ -85,7 +91,7 @@ test('dollars go into a dollar envelope at the rate actually paid', async ({ bro
   await expect(page.getByText('Дохід повністю розподілено')).toBeVisible();
 
   await page.getByRole('link', { name: 'Огляд' }).first().click();
-  await expect(envelopeCard(page, 'Долари')).toContainText('200 $');
+  await expect(envelopeRow(page, 'Долари')).toContainText('200 $');
 });
 
 test('available funds include the remaining balances of multiple incomes', async ({ browser }) => {
@@ -120,6 +126,6 @@ test('available funds include the remaining balances of multiple incomes', async
   await page.getByRole('link', { name: 'До доходів' }).click();
   await expect(page.getByText('розподілено', { exact: true })).toHaveCount(2);
   await page.getByRole('link', { name: 'Огляд' }).first().click();
-  await expect(envelopeCard(page, 'Продукти')).toContainText('900 ₴');
-  await expect(envelopeCard(page, 'Транспорт')).toContainText('100 ₴');
+  await expect(envelopeRow(page, 'Продукти')).toContainText('900 ₴');
+  await expect(envelopeRow(page, 'Транспорт')).toContainText('100 ₴');
 });

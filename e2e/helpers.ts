@@ -34,9 +34,9 @@ export async function createHousehold(page: Page, displayName: string): Promise<
   await expect(page.getByRole('heading', { name: `Привіт, ${displayName}!` })).toBeVisible();
 }
 
-/** The balance shown on an envelope's card on the overview. */
-export function envelopeCard(page: Page, name: string) {
+/** The balance shown on an envelope's row on the overview. */
+export function envelopeRow(page: Page, name: string) {
   return page
-    .locator('kp-envelope-card')
+    .locator('kp-envelope-row')
     .filter({ has: page.getByRole('link', { name, exact: true }) });
 }

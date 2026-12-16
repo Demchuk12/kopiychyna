@@ -5,10 +5,6 @@ const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 export const MESSAGES = defineMessages({
   uk: {
     title: 'Поради',
-    allGood: 'Усе під контролем: конверти в плюсі, гроші розподілені.',
-    overspent: (name: string, deficit: string) => `«${name}» у мінусі на ${deficit}.`,
-    overspentFix: (donor: string) => `Перекладіть із «${donor}», щоб закрити різницю.`,
-    overspentNoDonor: 'Поповніть його з наступного доходу.',
     spike: (name: string, spent: string, usual: string) =>
       `«${name}»: цього місяця вже ${spent}, хоча зазвичай ${usual} за весь місяць.`,
     savingsLow: (rate: number) =>
@@ -22,14 +18,9 @@ export const MESSAGES = defineMessages({
     noSavings: 'Немає жодного конверта для відкладень. Створіть хоча б подушку безпеки.',
     more: (count: number) => `Показати ще ${count}`,
     open: 'Відкрити',
-    transfer: 'Перекласти',
   },
   en: {
     title: 'Tips',
-    allGood: 'All under control: envelopes are positive and money is distributed.',
-    overspent: (name: string, deficit: string) => `"${name}" is ${deficit} in the red.`,
-    overspentFix: (donor: string) => `Move money from "${donor}" to cover it.`,
-    overspentNoDonor: 'Top it up from the next income.',
     spike: (name: string, spent: string, usual: string) =>
       `"${name}": ${spent} already this month, while a whole month usually takes ${usual}.`,
     savingsLow: (rate: number) =>
@@ -43,6 +34,5 @@ export const MESSAGES = defineMessages({
     noSavings: 'There is no savings envelope. Create at least an emergency fund.',
     more: (count: number) => `Show ${count} more`,
     open: 'Open',
-    transfer: 'Move money',
   },
 });

@@ -1,11 +1,13 @@
 @import '@vadem/ui/styles.css';
 
-/* The app's identity: warm copper, a coin's colour, in the accent and, faintly, in the neutrals. */
+/* The app's identity: warm copper, a coin's colour. It marks actions, so the page behind it stays
+   nearly neutral and lets white cards stand out. */
 :root {
   --vd-hue-accent: 55;
   --vd-chroma-accent: 0.12;
   --vd-hue-neutral: 55;
-  --vd-chroma-neutral: 0.012;
+  --vd-chroma-neutral: 0.005;
+  --vd-color-bg: light-dark(var(--vd-neutral-50), var(--vd-neutral-975));
 }
 
 html {
@@ -16,6 +18,11 @@ html {
 
 body {
   margin: 0;
+}
+
+/* A bar measures, it is not an action: ink, and red once there is trouble. */
+.vd-progress[data-variant='accent'] {
+  --vd-progress-fill: var(--vd-color-text-muted);
 }
 
 /* Sums line up in columns everywhere. */

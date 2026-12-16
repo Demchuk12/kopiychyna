@@ -1,23 +1,16 @@
-<section class="panel" aria-labelledby="kp-tips-title">
-  <h2 id="kp-tips-title" class="title">{{ t().title }}</h2>
-  @if (tips().length === 0) {
-    <div vdAlert variant="success">{{ t().allGood }}</div>
-  } @else {
-    <ul class="list" role="list">
+@if (tips().length > 0) {
+  <section class="panel" aria-labelledby="kp-tips-title">
+    <h2 id="kp-tips-title" class="title">{{ t().title }}</h2>
+    <ul vdCard class="list" role="list">
       @for (view of shown(); track $index) {
-        <li vdAlert [variant]="variants[view.tip.tone]" class="tip">
-          <p class="text">{{ view.text }}</p>
-          @if (view.action; as action) {
-            <a
-              vdButton
-              size="sm"
-              variant="secondary"
-              [routerLink]="action.link"
-              [queryParams]="action.query"
-            >
-              {{ action.label }}
-            </a>
-          }
+        <li class="tip">
+          <vd-icon [name]="icons[view.tip.tone]" [attr.data-tone]="view.tip.tone" />
+          <div>
+            <p class="text">{{ view.text }}</p>
+            @if (view.action; as action) {
+              <a class="link" [routerLink]="action.link">{{ action.label }}</a>
+            }
+          </div>
         </li>
       }
     </ul>
@@ -26,5 +19,5 @@
         {{ t().more(hidden()) }}
       </button>
     }
-  }
-</section>
+  </section>
+}

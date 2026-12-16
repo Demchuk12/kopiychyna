@@ -43,7 +43,7 @@ kp-install-card:empty {
   font-size: var(--vd-text-lg);
 }
 
-/* Phones read tips first; wide screens keep tips and accounts beside envelopes and entries. */
+/* Wide screens keep tips and accounts beside envelopes and entries. */
 @media (width >= 72rem) {
   .columns {
     grid-template-areas:

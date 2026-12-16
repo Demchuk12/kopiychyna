@@ -1,0 +1,36 @@
+import { defineMessages } from '@shared/i18n';
+
+export const MESSAGES = defineMessages({
+  uk: {
+    title: 'Потребує уваги',
+    unallocated: 'Нерозподілений дохід',
+    distribute: 'Розподілити',
+    overspent: (sum: string) => `у мінусі на ${sum}`,
+    overspentNoDonor: 'поповніть із наступного доходу',
+    transfer: 'Перекласти',
+    transferLabel: (donor: string, name: string) => `Перекласти з «${donor}» у «${name}»`,
+    overdue: (days: number) => `прострочено на ${days} дн.`,
+    today: 'сьогодні',
+    tomorrow: 'завтра',
+    soon: (days: number) => `через ${days} дн.`,
+    income: 'дохід',
+    record: 'Записати',
+    recordLabel: (name: string) => `Записати «${name}»`,
+  },
+  en: {
+    title: 'Needs attention',
+    unallocated: 'Undistributed income',
+    distribute: 'Distribute',
+    overspent: (sum: string) => `${sum} in the red`,
+    overspentNoDonor: 'top it up from the next income',
+    transfer: 'Move money',
+    transferLabel: (donor: string, name: string) => `Move money from "${donor}" to "${name}"`,
+    overdue: (days: number) => `${days} ${days === 1 ? 'day' : 'days'} overdue`,
+    today: 'today',
+    tomorrow: 'tomorrow',
+    soon: (days: number) => `in ${days} days`,
+    income: 'income',
+    record: 'Record',
+    recordLabel: (name: string) => `Record "${name}"`,
+  },
+});

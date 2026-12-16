@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { createHousehold, envelopeCard, signUp } from './helpers';
+import { createHousehold, envelopeRow, signUp } from './helpers';
 
 test('two people share one budget and see each other’s entries live', async ({ browser }) => {
   // Ann creates the budget and invites Bob.
   const ann = await signUp(browser, 'Ann');
   await createHousehold(ann, 'Аня');
-  await expect(ann.locator('kp-envelope-card')).toHaveCount(7);
+  await expect(ann.locator('kp-envelope-row')).toHaveCount(7);
 
   await ann.getByRole('link', { name: 'Налаштування' }).first().click();
   await ann.getByRole('button', { name: 'Створити запрошення' }).click();
@@ -22,7 +22,7 @@ test('two people share one budget and see each other’s entries live', async ({
   await join.getByLabel("Ваше ім'я").fill('Богдан');
   await join.getByRole('button', { name: 'Приєднатися' }).click();
   await expect(bob.getByRole('heading', { name: 'Привіт, Богдан!' })).toBeVisible();
-  await expect(bob.locator('kp-envelope-card')).toHaveCount(7);
+  await expect(bob.locator('kp-envelope-row')).toHaveCount(7);
 
   // Ann adds a salary and distributes it with the starter template.
   await ann.getByRole('link', { name: 'Огляд' }).first().click();
@@ -42,7 +42,7 @@ test('two people share one budget and see each other’s entries live', async ({
   await expect(ann.getByText('Дохід повністю розподілено')).toBeVisible();
 
   // Bob sees the money arrive without reloading: 25% of 40 000 for groceries.
-  await expect(envelopeCard(bob, 'Продукти')).toContainText('10 000 ₴');
+  await expect(envelopeRow(bob, 'Продукти')).toContainText('10 000 ₴');
 
   // Bob spends from groceries; Ann's overview follows.
   await bob.getByRole('button', { name: 'Додати витрату' }).first().click();
@@ -55,7 +55,7 @@ test('two people share one budget and see each other’s entries live', async ({
   await expect(bob.getByText('Записано: 1 250,50 ₴ — Продукти')).toBeVisible();
 
   await ann.getByRole('link', { name: 'Огляд' }).first().click();
-  await expect(envelopeCard(ann, 'Продукти')).toContainText('8 749,50 ₴');
+  await expect(envelopeRow(ann, 'Продукти')).toContainText('8 749,50 ₴');
   await expect(ann.locator('kp-activity-list')).toContainText('Сільпо');
   await expect(ann.locator('kp-activity-list')).toContainText('Сільпо · Богдан');
 });
