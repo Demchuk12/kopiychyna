@@ -25,7 +25,7 @@
     </div>
     <div class="sums">
       <p class="amount kp-money">{{ money(inc.amount, inc.currency) }}</p>
-      @if (remaining() > 0) {
+      @if (remaining() > 0 && remaining() < inc.amount) {
         <p class="muted">
           {{ t().remaining }}: <span class="kp-money">{{ money(remaining(), inc.currency) }}</span>
         </p>

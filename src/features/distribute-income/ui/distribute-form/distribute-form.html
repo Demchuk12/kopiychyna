@@ -1,25 +1,32 @@
 @let code = currency();
 <form class="form" (submit)="save($event)">
-  @if (templates().length > 0) {
-    <vd-field [label]="t().template" class="template">
-      <vd-select [value]="template()" (valueChange)="chooseTemplate($event)">
-        <vd-option value="" [label]="t().manual">{{ t().manual }}</vd-option>
-        @for (item of templates(); track item.id) {
-          <vd-option [value]="item.id" [label]="item.name">{{ item.name }}</vd-option>
-        }
-      </vd-select>
-    </vd-field>
-  }
+  <div class="tools">
+    @if (templates().length > 0) {
+      <vd-field [label]="t().template" class="template">
+        <vd-select [value]="template()" (valueChange)="chooseTemplate($event)">
+          <vd-option value="" [label]="t().manual">{{ t().manual }}</vd-option>
+          @for (item of templates(); track item.id) {
+            <vd-option [value]="item.id" [label]="item.name">{{ item.name }}</vd-option>
+          }
+        </vd-select>
+      </vd-field>
+    }
+    <button type="button" vdButton variant="ghost" class="clear" (click)="clear()">
+      {{ t().clear }}
+    </button>
+  </div>
 
-  <fieldset class="lines">
+  <fieldset vdCard class="lines">
     <legend class="kp-visually-hidden">{{ t().envelopes }}</legend>
     @for (e of envelopes(); track e.id) {
       @let line = lineOf(e.id);
-      <div class="line">
+      <div class="line" [class.active]="active() === e.id" (focusin)="active.set(e.id)">
         <kp-envelope-icon [icon]="e.icon" [hue]="e.color" size="sm" />
         <div class="who">
           <label class="name" [for]="'kp-from-' + e.id">{{ e.name }}</label>
-          <span class="balance kp-money">{{ t().balance(money(e.balance, e.currency)) }}</span>
+          <span class="balance kp-money" [class.negative]="e.balance < 0">{{
+            t().balance(money(e.balance, e.currency))
+          }}</span>
         </div>
         <div class="inputs">
           <input
@@ -67,17 +74,14 @@
         <p class="left over" role="alert">{{ error() }}</p>
       }
     </div>
-    <div class="buttons">
-      <button type="button" vdButton variant="ghost" (click)="clear()">{{ t().clear }}</button>
-      <button
-        vdButton
-        type="submit"
-        variant="primary"
-        [loading]="busy()"
-        [disabled]="used() === 0 || left() < 0"
-      >
-        {{ t().save }}
-      </button>
-    </div>
+    <button
+      vdButton
+      type="submit"
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="used() === 0 || left() < 0"
+    >
+      {{ t().save }}
+    </button>
   </footer>
 </form>
