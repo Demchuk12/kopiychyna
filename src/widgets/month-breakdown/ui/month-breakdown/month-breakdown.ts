@@ -10,6 +10,12 @@ import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
 import { VdSegment, VdSegmented } from '@vadem/ui/segmented';
 import { MESSAGES } from '../../i18n/messages';
 
+/** An envelope's own colour, the one its icon has on every screen. */
+const envelopeColor = (hue: number | null): string =>
+  hue === null
+    ? 'var(--vd-color-text-accent)'
+    : `oklch(from var(--vd-color-text-accent) l c ${hue})`;
+
 export type BreakdownKind = 'spending' | 'income';
 
 /**
@@ -50,13 +56,14 @@ export class MonthBreakdown {
             this.ledger.envelopes(),
             this.base(),
             this.rates.table(),
-          ).map((row) => ({ name: row.envelope.name, amount: row.amount }))
+          ).map((row) => ({ name: row.envelope.name, amount: row.amount, hue: row.envelope.color }))
         : incomeBySource(this.period(), this.ledger.incomes(), this.base(), this.rates.table()).map(
-            (row) => ({ name: row.source, amount: row.amount }),
+            (row) => ({ name: row.source, amount: row.amount, hue: undefined }),
           );
     return {
       categories: rows.map((row) => row.name),
       values: rows.map((row) => row.amount / 100),
+      colors: rows.map((row) => (row.hue === undefined ? null : envelopeColor(row.hue))),
     };
   });
 

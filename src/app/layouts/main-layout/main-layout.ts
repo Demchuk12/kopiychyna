@@ -34,7 +34,7 @@ const NAV: readonly NavItem[] = [
   { path: '/incomes', icon: 'trending-up', key: 'incomes', tab: true },
   { path: '/accounts', icon: 'credit-card', key: 'accounts', tab: false },
   { path: '/recurring', icon: 'refresh-cw', key: 'recurring', tab: false },
-  { path: '/assistant', icon: 'star', key: 'assistant', tab: false },
+  { path: '/assistant', icon: 'message-circle', key: 'assistant', tab: false },
   { path: '/reports', icon: 'bar-chart', key: 'reports', tab: true },
   { path: '/settings', icon: 'settings', key: 'settings', tab: false },
 ];
