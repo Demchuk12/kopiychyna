@@ -11,13 +11,13 @@
   </div>
 </div>
 
-@if (nextIncome(); as incomeId) {
+@if (unallocated(); as sum) {
   <section vdCard class="unallocated" aria-labelledby="kp-unallocated-title">
     <div>
       <h2 id="kp-unallocated-title" class="label">{{ t().unallocated }}</h2>
-      <p class="sum kp-money">{{ unallocated() }}</p>
+      <p class="sum kp-money">{{ sum }}</p>
       <p class="text">{{ t().unallocatedText }}</p>
     </div>
-    <a vdButton variant="primary" [routerLink]="['/incomes', incomeId]">{{ t().distribute }}</a>
+    <a vdButton variant="primary" [routerLink]="distributeLink()">{{ t().distribute }}</a>
   </section>
 }

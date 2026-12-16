@@ -51,14 +51,16 @@ test('a recurring payment is announced on its day and recorded only when confirm
   await expect(envelopeCard(page, 'Комуналка')).toContainText('−315 ₴');
   await expect(due.getByRole('listitem').filter({ hasText: 'Інтернет' })).toHaveCount(0);
 
-  // A recorded salary goes on to distribution.
+  // Recording salary leaves the full amount available for manual distribution.
   await due.getByRole('button', { name: 'Записати «Зарплата»' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Записати й розподілити' }).click();
-  await expect(page).toHaveURL(/\/incomes\//);
-  await expect(page.getByRole('button', { name: 'Зберегти розподіл' })).toBeVisible();
-
-  await page.getByRole('link', { name: 'Огляд' }).first().click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Записати', exact: true }).click();
+  await expect(dialog).toBeHidden();
   await expect(due.getByRole('heading')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Доходи', exact: true }).first().click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Зарплата' })).toContainText(
+    'не розподілено 40 000 ₴',
+  );
 });
 
 test('a payment can be skipped this time', async ({ browser }) => {

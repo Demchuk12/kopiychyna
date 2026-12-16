@@ -1,9 +1,10 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { SUPABASE } from '@shared/api';
+import { ApiError, SUPABASE } from '@shared/api';
 import { localDate, shiftMonth } from '@shared/lib';
 import { LedgerApi, type LedgerSnapshot } from '../api/ledger-api';
 import { HISTORY_MONTHS, RELOAD_DELAY_MS } from '../config/ledger.config';
+import { splitAcrossIncomes } from '../lib/split-across-incomes';
 import type {
   AccountDraft,
   AccountTransfer,
@@ -217,9 +218,32 @@ export class Ledger {
 
   distribute(income: Pick<Income, 'id' | 'currency'>, lines: readonly DistributionLine[]) {
     const nonEmpty = lines.filter((line) => line.amountFrom > 0 && line.amountTo > 0);
+    const allocations = nonEmpty.map((line) => ({ ...line, incomeId: income.id }));
     return this.write(({ householdId, userId }) =>
-      this.api.distribute(householdId, income, nonEmpty, userId),
+      this.api.distribute(householdId, income.currency, allocations, userId),
     );
+  }
+
+  /** Uses undistributed income in receipt order and saves every allocation in one write. */
+  distributeAvailable(currency: string, lines: readonly DistributionLine[]) {
+    return this.write(({ householdId, userId }) => {
+      const sources = this.openIncomes()
+        .filter((income) => income.currency === currency)
+        .sort(
+          (a, b) =>
+            a.receivedOn.localeCompare(b.receivedOn) ||
+            a.createdAt.localeCompare(b.createdAt) ||
+            a.id.localeCompare(b.id),
+        )
+        .map((income) => ({ incomeId: income.id, amount: this.remaining().get(income.id) ?? 0 }));
+      const requested = lines.reduce((sum, line) => sum + line.amountFrom, 0);
+      if (requested > sources.reduce((sum, source) => sum + source.amount, 0)) {
+        throw new ApiError('over_allocated');
+      }
+      const allocations = splitAcrossIncomes(sources, lines);
+      if (!allocations) throw new ApiError('distribution_conversion_too_small');
+      return this.api.distribute(householdId, currency, allocations, userId);
+    });
   }
 
   transfer(

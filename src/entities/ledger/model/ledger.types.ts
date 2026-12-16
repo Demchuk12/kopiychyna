@@ -80,6 +80,11 @@ export interface DistributionLine {
   amountTo: number;
 }
 
+/** One allocation backed by a specific income. */
+export interface IncomeAllocationLine extends DistributionLine {
+  incomeId: string;
+}
+
 export type AccountKind = 'cash' | 'debit' | 'credit' | 'deposit';
 
 /** Where money actually lies: cash, a card, a deposit. Envelopes say what it is for. */

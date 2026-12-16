@@ -35,6 +35,7 @@ export class IncomesPage {
   private readonly i18n = inject(I18n);
   protected readonly money = injectMoneyFormat();
   protected readonly adding = signal(false);
+  protected readonly unallocated = this.ledger.unallocated;
 
   protected readonly groups = computed<MonthGroup[]>(() => {
     const tag = LOCALE_TAGS[this.i18n.locale()];

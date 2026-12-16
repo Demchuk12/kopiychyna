@@ -142,7 +142,7 @@ written on its own: the sum is often different this time (utilities), and an ent
 by itself in a shared budget surprises the other person. Recording goes through
 `record_recurring`, which locks the row and checks that the occurrence is still the one due, so
 two people cannot record it twice; it writes an ordinary expense or income under the caller's
-name, and an income then goes on to distribution like any other. A monthly payment on the 31st
+name; an income then waits to be distributed like any other. A monthly payment on the 31st
 falls on the last day of shorter months and returns to the 31st; changing the date or the
 frequency starts the schedule over from the new date. Deleting a payment keeps what it recorded.
 

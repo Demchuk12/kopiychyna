@@ -17,6 +17,12 @@
   font-size: var(--vd-text-2xl);
 }
 
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-2);
+}
+
 .month {
   display: grid;
   gap: var(--vd-space-3);
