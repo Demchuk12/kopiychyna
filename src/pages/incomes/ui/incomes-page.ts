@@ -6,7 +6,6 @@ import { IncomeDialog } from '@features/add-income';
 import { Rates } from '@shared/api';
 import { I18n, LOCALE_TAGS, capitalize, injectMessages, injectMoneyFormat } from '@shared/i18n';
 import { monthOf, total } from '@shared/lib';
-import { VdBadge } from '@vadem/ui/badge';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { VD_EMPTY_STATE } from '@vadem/ui/empty-state';
@@ -22,7 +21,7 @@ interface MonthGroup {
 
 @Component({
   selector: 'kp-incomes-page',
-  imports: [RouterLink, IncomeDialog, VdBadge, VdButton, VD_CARD, VD_EMPTY_STATE, VdIcon],
+  imports: [RouterLink, IncomeDialog, VdButton, VD_CARD, VD_EMPTY_STATE, VdIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './incomes-page.scss',
   templateUrl: './incomes-page.html',

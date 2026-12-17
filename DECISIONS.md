@@ -220,3 +220,12 @@ cannot animate from `auto` in Safari yet. A row that arrives in "Останні 
 the rows there on opening, and not in "Записи", where a filter would set them off while typing.
 "Дохід повністю розподілено" grows in with the page's own timing. Sums never count up: they are
 read, not watched. Under reduced motion everything is immediate.
+
+## D25 — Lists of one kind are rows in one card
+
+Incomes, recurring payments and transfers follow the overview (D21): a card per list, lines between
+rows, the name with details under it, then the sum and one action. The look is `.kp-rows` in
+`styles.scss`, not a component: it is page layout, and each page keeps its own markup. Being
+distributed is a word among an income's details, not a badge, since nearly every income is; only
+the sum still waiting is coloured. A transfer between currencies puts the second sum under the
+first, because side by side they leave no room for the names on a phone.

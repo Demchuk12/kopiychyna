@@ -12,15 +12,17 @@
     <p vdEmptyStateDescription>{{ t().emptyText }}</p>
   </div>
 } @else {
-  <ul class="list" role="list">
+  <ul vdCard class="kp-rows" role="list">
     @for (p of payments(); track p.id) {
-      <li vdCard class="item">
-        <span class="name">{{ p.name }}</span>
-        <span class="meta">
-          {{ where(p) }} · {{ t().frequencies[p.frequency] }} ·
-          <span [class.overdue]="overdue(p)">{{ next(p) }}</span>
-        </span>
-        <span class="amount kp-money" [class.income]="p.kind === 'income'">
+      <li class="kp-row">
+        <div>
+          <span class="kp-row-name">{{ p.name }}</span>
+          <span class="kp-row-meta">
+            {{ where(p) }} · {{ t().frequencies[p.frequency] }} ·
+            <span [class.overdue]="overdue(p)">{{ next(p) }}</span>
+          </span>
+        </div>
+        <span class="kp-money" [class.income]="p.kind === 'income'">
           {{ money(p.amount, p.currency) }}
         </span>
         <button
@@ -28,7 +30,6 @@
           variant="ghost"
           size="sm"
           iconOnly
-          class="edit"
           [attr.aria-label]="t().edit(p.name)"
           (click)="edit(p)"
         >

@@ -28,21 +28,22 @@
         <h2 [id]="'kp-month-' + group.month">{{ group.label }}</h2>
         <span class="muted kp-money">{{ t().month }}: {{ group.total }}</span>
       </header>
-      <ul class="list" role="list">
+      <ul vdCard class="kp-rows" role="list">
         @for (income of group.incomes; track income.id) {
-          <li vdCard [interactive]="true" class="item">
-            <a vdCardLink class="source" [routerLink]="['/incomes', income.id]">{{
-              income.source
-            }}</a>
-            <span class="muted">{{ day(income.receivedOn) }}</span>
-            <span class="amount kp-money">{{ money(income.amount, income.currency) }}</span>
-            @if (left(income) > 0) {
-              <span vdBadge variant="warning" class="status">{{
-                t().left(money(left(income), income.currency))
-              }}</span>
-            } @else {
-              <span vdBadge variant="success" class="status">{{ t().done }}</span>
-            }
+          <li class="kp-row">
+            <div>
+              <a class="kp-row-name" [routerLink]="['/incomes', income.id]">{{ income.source }}</a>
+              <span class="kp-row-meta">
+                {{ day(income.receivedOn) }} ·
+                @if (left(income) > 0) {
+                  <span class="left">{{ t().left(money(left(income), income.currency)) }}</span>
+                } @else {
+                  <span>{{ t().done }}</span>
+                }
+              </span>
+            </div>
+            <span class="kp-money">{{ money(income.amount, income.currency) }}</span>
+            <vd-icon name="chevron-right" />
           </li>
         }
       </ul>
