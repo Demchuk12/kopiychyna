@@ -16,48 +16,10 @@
   }
 }
 
-.list {
-  display: grid;
-  gap: var(--vd-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: var(--vd-space-1) var(--vd-space-3);
-  align-items: center;
-}
-
-.name {
-  font-weight: var(--vd-weight-semibold);
-}
-
-.meta {
-  grid-row: 2;
-  grid-column: 1;
-  color: var(--vd-color-text-muted);
-  font-size: var(--vd-text-sm);
-}
-
 .overdue {
   color: var(--vd-color-danger-text);
 }
 
-.amount {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  font-weight: var(--vd-weight-bold);
-  text-align: end;
-}
-
 .income {
   color: var(--vd-color-success-text);
-}
-
-.edit {
-  grid-row: 1 / span 2;
-  grid-column: 3;
 }

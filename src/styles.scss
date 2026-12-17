@@ -27,6 +27,66 @@ body {
   white-space: nowrap;
 }
 
+/* Rows of one kind share a card and are parted by lines: what it is, details under it, the sum and
+   one action at the end. The card is the list itself: <ul vdCard class="kp-rows">. */
+.kp-rows {
+  gap: 0;
+  margin: 0;
+  padding-block: 0;
+  list-style: none;
+}
+
+.kp-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--vd-control-height-sm);
+  gap: 0 var(--vd-space-3);
+  align-items: center;
+  padding-block: var(--vd-space-3);
+
+  & + & {
+    border-block-start: 1px solid var(--vd-color-border);
+  }
+
+  > .kp-money {
+    font-weight: var(--vd-weight-semibold);
+    text-align: end;
+  }
+
+  > vd-icon {
+    justify-self: center;
+    color: var(--vd-color-text-muted);
+  }
+}
+
+.kp-row-name {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--vd-color-text);
+  font-weight: var(--vd-weight-medium);
+  text-decoration: none;
+}
+
+/* A row that leads somewhere is clickable as a whole. */
+a.kp-row-name {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.kp-row-meta {
+  display: block;
+  font-weight: var(--vd-weight-regular);
+  color: var(--vd-color-text-muted);
+  font-size: var(--vd-text-sm);
+}
+
 .kp-visually-hidden {
   position: absolute;
   inline-size: 1px;

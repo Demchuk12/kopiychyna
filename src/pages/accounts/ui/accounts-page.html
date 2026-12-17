@@ -57,20 +57,24 @@
     @if (transfers().length === 0) {
       <p class="muted">{{ t().transfersEmpty }}</p>
     } @else {
-      <ul class="list" role="list">
+      <ul vdCard class="kp-rows" role="list">
         @for (x of transfers(); track x.id) {
-          <li vdCard class="transfer">
-            <span class="route">{{ name(x.fromAccountId) }} → {{ name(x.toAccountId) }}</span>
-            <span class="when"
-              >{{ day(x.transferredOn) }}
-              @if (x.note) {
-                · {{ x.note }}
-              }
-            </span>
-            <span class="amount kp-money">
+          <li class="kp-row">
+            <div>
+              <span class="kp-row-name"
+                >{{ name(x.fromAccountId) }} → {{ name(x.toAccountId) }}</span
+              >
+              <span class="kp-row-meta"
+                >{{ day(x.transferredOn) }}
+                @if (x.note) {
+                  · {{ x.note }}
+                }
+              </span>
+            </div>
+            <span class="kp-money">
               {{ money(x.amountFrom, currency(x.fromAccountId)) }}
               @if (currency(x.fromAccountId) !== currency(x.toAccountId)) {
-                → {{ money(x.amountTo, currency(x.toAccountId)) }}
+                <span class="kp-row-meta">→ {{ money(x.amountTo, currency(x.toAccountId)) }}</span>
               }
             </span>
             <button
@@ -78,7 +82,6 @@
               variant="ghost"
               size="sm"
               iconOnly
-              class="delete"
               [attr.aria-label]="t().deleteTransfer"
               (click)="deleting.set(x)"
             >
