@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  type AnimationCallbackEvent,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   Ledger,
@@ -9,7 +16,7 @@ import {
 } from '@entities/ledger';
 import { RecordPaymentDialog, SkipPaymentButton } from '@features/settle-recurring';
 import { injectMessages, injectMoneyFormat } from '@shared/i18n';
-import { localDate } from '@shared/lib';
+import { collapse, localDate } from '@shared/lib';
 import { VdButton } from '@vadem/ui/button';
 import { VD_CARD } from '@vadem/ui/card';
 import { MESSAGES } from '../../i18n/messages';
@@ -47,6 +54,12 @@ export class AttentionList {
   );
   protected readonly recording = signal(false);
   protected readonly chosen = signal<RecurringPayment | null>(null);
+
+  /** A settled row closes up, and the whole list after the last one, so nothing below jumps. */
+  protected async collapse(event: AnimationCallbackEvent): Promise<void> {
+    await collapse(event.target as HTMLElement);
+    event.animationComplete();
+  }
 
   protected name(envelopeId: string): string {
     return this.ledger.envelope(envelopeId)?.name ?? '';

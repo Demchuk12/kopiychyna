@@ -51,3 +51,16 @@ a.title:hover {
     color: var(--vd-color-success-text);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .entering {
+    animation: kp-row-in 200ms var(--vd-ease-out);
+  }
+}
+
+@keyframes kp-row-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}

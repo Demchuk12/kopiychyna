@@ -46,3 +46,15 @@
   margin: 0 0 var(--vd-space-2);
   font-size: var(--vd-text-lg);
 }
+
+/* Times as any block of a page (styles.scss), but the good news grows instead of rising. */
+.finished {
+  animation-name: kp-finished;
+}
+
+@keyframes kp-finished {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}

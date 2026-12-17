@@ -1,9 +1,9 @@
 @if (count() > 0) {
-  <section class="section" aria-labelledby="kp-attention-title">
+  <section class="section" aria-labelledby="kp-attention-title" (animate.leave)="collapse($event)">
     <h2 id="kp-attention-title" class="title">{{ t().title }}</h2>
     <ul vdCard class="list" role="list">
       @if (unallocated(); as sum) {
-        <li class="item">
+        <li class="item" (animate.leave)="collapse($event)">
           <div class="body">
             <span class="name">{{ t().unallocated }}</span>
             <span class="meta">{{ sum }}</span>
@@ -12,7 +12,7 @@
         </li>
       }
       @for (item of overspent(); track item.envelopeId) {
-        <li class="item">
+        <li class="item" (animate.leave)="collapse($event)">
           <div class="body">
             <span class="name">{{ name(item.envelopeId) }}</span>
             <span class="meta">
@@ -36,7 +36,7 @@
       }
       @for (item of due(); track item.payment.id) {
         @let p = item.payment;
-        <li class="item">
+        <li class="item" (animate.leave)="collapse($event)">
           <div class="body">
             <span class="name"
               >{{ p.name }} · <span class="kp-money">{{ money(p.amount, p.currency) }}</span></span

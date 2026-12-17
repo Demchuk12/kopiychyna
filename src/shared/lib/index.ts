@@ -1,3 +1,4 @@
+export { collapse } from './collapse';
 export {
   daysBetween,
   inPeriod,
