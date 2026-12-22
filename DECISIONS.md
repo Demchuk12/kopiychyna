@@ -229,3 +229,17 @@ rows, the name with details under it, then the sum and one action. The look is `
 distributed is a word among an income's details, not a badge, since nearly every income is; only
 the sum still waiting is coloured. A transfer between currencies puts the second sum under the
 first, because side by side they leave no room for the names on a phone.
+
+## D26 — The demo is the same app on books in memory
+
+A visitor cannot judge an app that starts with "Sign in with Google", so the login page offers a
+demo. It replaces only `SUPABASE`: `app/demo` answers the app's queries from invented tables, and
+every page, rule of the interface and reload works as usual. Anonymous Supabase accounts were the
+other way: they need a setting in the cloud project, fill the real database with visitors' rows
+and need cleaning. The price is a small copy of the database's rules (balances, over-distribution,
+locked currency, due dates), so a new kind of query or rule has to be added there too.
+
+The mark is in sessionStorage: one tab is a demo, a real session in the browser is not touched.
+The assistant, invites and notifications need the server and say so. The demo's code is a separate
+chunk; the button, the notice and the switch add 5 kB to the first load, so the budget's warning
+moved from 800 to 820 kB.

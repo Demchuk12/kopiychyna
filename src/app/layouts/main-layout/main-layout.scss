@@ -11,6 +11,24 @@
   padding-block-end: calc(5rem + env(safe-area-inset-bottom));
 }
 
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-2) var(--vd-space-4);
+  margin-block-end: var(--vd-space-5);
+  padding: var(--vd-space-3) var(--vd-space-4);
+  border-radius: var(--vd-radius-md);
+  background: var(--vd-color-action-subtle);
+
+  p {
+    flex: 1 1 16rem;
+    margin: 0;
+    font-size: var(--vd-text-sm);
+  }
+}
+
 .sidebar {
   display: none;
 }

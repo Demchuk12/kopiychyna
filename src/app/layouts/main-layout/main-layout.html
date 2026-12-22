@@ -30,6 +30,12 @@
   </aside>
 
   <main class="content kp-page-area">
+    @if (demo) {
+      <div class="demo" role="note">
+        <p>{{ t().demo }}</p>
+        <button vdButton size="sm" (click)="leaveDemo()">{{ t().leaveDemo }}</button>
+      </div>
+    }
     @switch (ledger.status()) {
       @case ('ready') {
         <router-outlet />
