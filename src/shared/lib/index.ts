@@ -12,6 +12,7 @@ export {
   shiftMonth,
   type Period,
 } from './dates';
+export { enterDemo, inDemo, leaveDemo } from './demo';
 export { clearFields, fillFields } from './forms';
 export { InstallPrompt } from './install-prompt';
 export { readJson, removeKey, writeJson } from './local-storage';

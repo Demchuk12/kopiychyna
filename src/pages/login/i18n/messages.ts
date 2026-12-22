@@ -9,6 +9,8 @@ export const MESSAGES = defineMessages({
       'Спільно на двох: що записав один, одразу бачить інший.',
       'Поради, коли конверт порожніє або заощаджень замало.',
     ],
+    demo: 'Спробувати демо',
+    demoText: 'Без входу, на вигаданих даних. Нічого не зберігається.',
   },
   en: {
     name: 'Kopiychyna',
@@ -18,5 +20,7 @@ export const MESSAGES = defineMessages({
       'Shared by two: what one of you writes down, the other sees at once.',
       'Tips when an envelope runs low or savings fall short.',
     ],
+    demo: 'Try the demo',
+    demoText: 'No sign-in, invented data. Nothing is saved.',
   },
 });

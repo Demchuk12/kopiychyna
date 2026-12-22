@@ -14,5 +14,9 @@
       }
     </ul>
     <kp-sign-in-panel [returnTo]="returnTo() ?? '/'" />
+    <div class="demo">
+      <button vdButton size="lg" (click)="enterDemo()">{{ t().demo }}</button>
+      <p>{{ t().demoText }}</p>
+    </div>
   </section>
 </main>

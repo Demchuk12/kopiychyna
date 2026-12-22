@@ -4,6 +4,7 @@ import { Ledger } from '@entities/ledger';
 import { Membership, Session } from '@entities/session';
 import { ExpenseDialog } from '@features/add-expense';
 import { injectMessages } from '@shared/i18n';
+import { inDemo, leaveDemo } from '@shared/lib';
 import { VD_ALERT } from '@vadem/ui/alert';
 import { VdButton } from '@vadem/ui/button';
 import { VdIcon, type VdIconName } from '@vadem/ui/icon';
@@ -65,6 +66,8 @@ export class MainLayout {
   protected readonly t = injectMessages(MESSAGES);
   protected readonly ledger = inject(Ledger);
   protected readonly membership = inject(Membership);
+  protected readonly demo = inDemo();
+  protected readonly leaveDemo = leaveDemo;
   protected readonly nav = NAV;
   protected readonly tabs = NAV.filter((item) => item.tab);
   protected readonly more = NAV.filter((item) => !item.tab);

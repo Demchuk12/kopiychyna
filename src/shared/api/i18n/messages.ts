@@ -4,6 +4,7 @@ import { defineMessages } from '../../i18n';
 export const MESSAGES = defineMessages({
   uk: {
     codes: {
+      demo_unavailable: 'У демо це не працює: увійдіть, щоб спробувати.',
       not_authorized: 'Увійдіть, щоб продовжити.',
       not_member: 'Ви ще не в спільному бюджеті.',
       already_member: 'Ви вже маєте спільний бюджет.',
@@ -34,6 +35,7 @@ export const MESSAGES = defineMessages({
   },
   en: {
     codes: {
+      demo_unavailable: 'This does not work in the demo: sign in to try it.',
       not_authorized: 'Sign in to continue.',
       not_member: 'You are not in a shared budget yet.',
       already_member: 'You already have a shared budget.',
